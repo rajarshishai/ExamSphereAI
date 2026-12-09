@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, BehaviorSubject } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface AuthUser {
   id: string;
@@ -38,7 +39,7 @@ export interface SendOtpResponse {
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private readonly apiUrl = 'http://localhost:5000/api/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly tokenKey = 'examsphere_token';
   private readonly userKey = 'examsphere_user';
 
@@ -61,7 +62,7 @@ export class AuthService {
   // =========================================================================
   // 2. SOCIAL 1-CLICK AUTHENTICATION (GOOGLE, GITHUB & LINKEDIN)
   // =========================================================================
-  googleLogin(payload: { email: string; name: string; avatar?: string; googleId?: string }): Observable<AuthResponse> {
+  googleLogin(payload: { email: string; name: string; avatar?: string; googleId?: string; credential?: string }): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/google`, payload).pipe(
       tap(response => this.saveSession(response, true))
     );
@@ -172,12 +173,20 @@ export class AuthService {
     return this.getUser()?.role === 'student';
   }
 
+  isLoggedIn(): boolean {
+    return Boolean(this.getToken());
+  }
+
   // =========================================================================
   // SESSION STORAGE HELPERS
   // =========================================================================
   getToken(): string | null {
     if (typeof localStorage === 'undefined') return null;
-    return localStorage.getItem(this.tokenKey) || sessionStorage.getItem(this.tokenKey);
+    const raw = localStorage.getItem(this.tokenKey) || sessionStorage.getItem(this.tokenKey);
+    if (!raw || raw === 'null' || raw === 'undefined' || raw.trim().length < 10) {
+      return null;
+    }
+    return raw.trim();
   }
 
   getUser(): AuthUser | null {

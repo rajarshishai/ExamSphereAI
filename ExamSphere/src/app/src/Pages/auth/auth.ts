@@ -12,6 +12,7 @@ import {
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-auth',
@@ -28,6 +29,7 @@ export class Auth implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
 
   // Main Mode: Login or Create Account
+  readonly isProduction = environment.production;
   isLoginMode = true;
   slideDirection: 'to-login' | 'to-register' = 'to-login';
   stepSlideDirection: 'next' | 'prev' = 'next';
@@ -257,6 +259,7 @@ export class Auth implements OnInit, OnDestroy {
   }
 
   fillDemoCredentials(role: 'student' | 'admin'): void {
+    if (this.isProduction) return;
     this.selectedRoleMode = role;
     this.isLoginMode = true;
     this.loginMethod = 'password';
@@ -267,17 +270,17 @@ export class Auth implements OnInit, OnDestroy {
     if (role === 'admin') {
       this.loginForm.patchValue({
         identifier: 'admin@examsphere.ai',
-        password: 'Admin@ExamSphere2026',
+        password: '',
         rememberMe: true
       });
-      this.toastService.info('Admin credentials pre-filled. Click "Sign In" to open the Admin Portal.');
+      this.toastService.info('Admin email pre-filled. Enter your administrator password to sign in.');
     } else {
       this.loginForm.patchValue({
         identifier: 'alex.turner@examsphere.ai',
-        password: 'Student@123456',
+        password: '',
         rememberMe: true
       });
-      this.toastService.info('Student credentials pre-filled. Click "Sign In" to open the Student Dashboard.');
+      this.toastService.info('Demo student email pre-filled. Enter password or use Fast OTP.');
     }
   }
 
@@ -650,10 +653,87 @@ export class Auth implements OnInit, OnDestroy {
   openGoogleAuth(): void {
     this.showGoogleModal = true;
     this.customGoogleEmail = '';
+    setTimeout(() => {
+      this.initGoogleIdentityServices();
+    }, 100);
   }
 
   closeGoogleAuth(): void {
     this.showGoogleModal = false;
+  }
+
+  initGoogleIdentityServices(): void {
+    if (typeof window !== 'undefined' && (window as any).google?.accounts?.id) {
+      try {
+        (window as any).google.accounts.id.initialize({
+          client_id: '342614415887-v8bn0ad4a5diam2qqm8g3ovhmh1qgka1.apps.googleusercontent.com',
+          callback: (response: any) => this.handleGoogleCredentialResponse(response),
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+
+        const btnContainer = document.getElementById('googleSignInOfficialBtn');
+        if (btnContainer) {
+          btnContainer.innerHTML = '';
+          (window as any).google.accounts.id.renderButton(btnContainer, {
+            theme: 'outline',
+            size: 'large',
+            width: 300,
+            text: 'continue_with',
+            shape: 'pill'
+          });
+        }
+      } catch (gisErr) {
+        console.warn('Google Identity Services notice:', gisErr);
+      }
+    }
+  }
+
+  handleGoogleCredentialResponse(response: any): void {
+    if (!response?.credential) {
+      this.toastService.error('Failed to receive Google credential token.');
+      return;
+    }
+
+    try {
+      // Decode JWT payload (standard base64url)
+      const base64Url = response.credential.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c: string) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      const payload = JSON.parse(jsonPayload);
+
+      this.closeGoogleAuth();
+      this.isSubmitting = true;
+
+      this.authService
+        .googleLogin({
+          email: payload.email,
+          name: payload.name || payload.given_name || payload.email.split('@')[0],
+          avatar: payload.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${payload.email}`,
+          googleId: payload.sub,
+          credential: response.credential
+        })
+        .subscribe({
+          next: (res) => {
+            this.isSubmitting = false;
+            this.toastService.success(`Google Sign-In verified! Welcome, ${res.user.name}.`);
+            setTimeout(() => this.authService.handleRoleRedirect(res.user), 600);
+          },
+          error: (err) => {
+            this.isSubmitting = false;
+            this.errorMessage = err.error?.message || 'Google authentication failed.';
+            this.toastService.error(this.errorMessage);
+          }
+        });
+    } catch (parseErr) {
+      console.error('Error parsing Google credential:', parseErr);
+      this.toastService.error('Could not parse Google credential token.');
+    }
   }
 
   loginWithGoogleProfile(profile: { name: string; email: string; avatar: string }): void {

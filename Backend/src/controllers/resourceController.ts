@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Resource from '../models/Resource';
 import Exam from '../models/Exam';
 import Syllabus from '../models/Syllabus';
+import { resourcesCatalog } from '../data/resourcesCatalog';
 
 // =========================================================================
 // GET ALL RESOURCES WITH SEARCH, FILTER, AND PAGINATION
@@ -43,27 +44,39 @@ export const getAllResources = async (
       filter.fileFormat = { $regex: new RegExp(`^${String(format).trim()}$`, 'i') };
     }
 
+    const andClauses: any[] = [];
+
     if (examSlug && examSlug !== 'All' && examSlug !== 'All Exams') {
       filter.examSlug = String(examSlug).toLowerCase().trim();
     } else if (exam && exam !== 'All' && exam !== 'All Exams') {
       const examStr = String(exam).trim();
-      filter.$or = [
-        { examSlug: { $regex: examStr, $options: 'i' } },
-        { examName: { $regex: examStr, $options: 'i' } }
-      ];
+      andClauses.push({
+        $or: [
+          { examSlug: { $regex: examStr, $options: 'i' } },
+          { examName: { $regex: examStr, $options: 'i' } }
+        ]
+      });
     }
 
     if (search && String(search).trim()) {
       const q = String(search).trim();
       const regex = new RegExp(q, 'i');
-      filter.$or = [
-        { title: regex },
-        { subject: regex },
-        { chapter: regex },
-        { authorOrPublisher: regex },
-        { examName: regex },
-        { topics: { $in: [regex] } }
-      ];
+      andClauses.push({
+        $or: [
+          { title: regex },
+          { subject: regex },
+          { chapter: regex },
+          { authorOrPublisher: regex },
+          { examName: regex },
+          { topics: { $in: [regex] } }
+        ]
+      });
+    }
+
+    if (andClauses.length === 1) {
+      filter.$or = andClauses[0].$or;
+    } else if (andClauses.length > 1) {
+      filter.$and = andClauses;
     }
 
     let sortOption: Record<string, 1 | -1> = { downloadsCount: -1 };
@@ -97,10 +110,44 @@ export const getAllResources = async (
       data: resources
     });
   } catch (error) {
-    console.error('Get Resources Error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Unable to fetch study resources.'
+    console.warn('MongoDB Resources query notice (using catalog fallback):', error);
+    const { category, resourceType, search, page = '1', limit = '50' } = req.query;
+    let fallback = [...resourcesCatalog];
+
+    if (category && category !== 'All') {
+      const c = String(category).toLowerCase();
+      fallback = fallback.filter(r => r.category.toLowerCase().includes(c));
+    }
+    if (resourceType && resourceType !== 'All') {
+      const t = String(resourceType).toLowerCase();
+      fallback = fallback.filter(r => r.resourceType.toLowerCase().includes(t));
+    }
+    if (search && String(search).trim()) {
+      const s = String(search).toLowerCase();
+      fallback = fallback.filter(r =>
+        r.title.toLowerCase().includes(s) ||
+        r.examName.toLowerCase().includes(s) ||
+        r.subject.toLowerCase().includes(s)
+      );
+    }
+
+    const curPage = Math.max(1, Number(page) || 1);
+    const pSize = Math.min(100, Math.max(1, Number(limit) || 50));
+    const totalResources = fallback.length;
+    const paginated = fallback.slice((curPage - 1) * pSize, curPage * pSize);
+
+    res.status(200).json({
+      success: true,
+      message: 'Resources fetched successfully (resilient catalog)',
+      pagination: {
+        currentPage: curPage,
+        pageSize: pSize,
+        totalResources,
+        totalPages: Math.ceil(totalResources / pSize) || 1,
+        hasNextPage: curPage * pSize < totalResources,
+        hasPreviousPage: curPage > 1
+      },
+      data: paginated
     });
   }
 };

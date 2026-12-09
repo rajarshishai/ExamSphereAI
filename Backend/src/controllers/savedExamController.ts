@@ -107,8 +107,12 @@ export const getSavedExams = async (req: AuthRequest, res: Response): Promise<vo
     for (const doc of savedExams) {
       const updated = await ensureTodayTasks(doc, todayStr);
       if (updated) {
-        await doc.save();
-        anyUpdated = true;
+        try {
+          await SavedExam.updateOne({ _id: doc._id }, { $set: { dailyTasks: doc.dailyTasks } });
+          anyUpdated = true;
+        } catch (saveErr) {
+          console.warn('SavedExam update notice:', saveErr);
+        }
       }
     }
 
@@ -277,11 +281,12 @@ export const toggleTaskCompletion = async (req: AuthRequest, res: Response): Pro
       savedDoc.totalCompletedTasks = Math.max(0, (savedDoc.totalCompletedTasks || 1) - 1);
     }
 
-    // Recalculate streak if all tasks for today are completed
+    // Recalculate streak if all tasks for today are completed (idempotent: at most once per calendar day)
     const todayTasks = savedDoc.dailyTasks.filter(t => t.date === todayStr);
     const allTodayDone = todayTasks.length > 0 && todayTasks.every(t => t.isCompleted);
-    if (allTodayDone) {
+    if (allTodayDone && savedDoc.lastStreakIncrementDate !== todayStr) {
       savedDoc.streakDays = (savedDoc.streakDays || 0) + 1;
+      savedDoc.lastStreakIncrementDate = todayStr;
     }
 
     savedDoc.markModified('dailyTasks');
@@ -326,8 +331,12 @@ export const getTodayNotifications = async (req: AuthRequest, res: Response): Pr
     for (const doc of savedExams) {
       const updated = await ensureTodayTasks(doc, todayStr);
       if (updated) {
-        await doc.save();
-        anyUpdated = true;
+        try {
+          await SavedExam.updateOne({ _id: doc._id }, { $set: { dailyTasks: doc.dailyTasks } });
+          anyUpdated = true;
+        } catch (saveErr) {
+          console.warn('SavedExam update notice:', saveErr);
+        }
       }
     }
 

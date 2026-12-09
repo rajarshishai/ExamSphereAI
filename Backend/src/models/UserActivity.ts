@@ -2,7 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IUserActivity extends Document {
   userId: mongoose.Types.ObjectId;
-  activityType: 'mock_test' | 'study_topic' | 'ai_question' | 'saved_exam' | 'achievement' | 'schedule_update' | 'daily_task';
+  activityType: 'mock_test' | 'study_topic' | 'ai_question' | 'saved_exam' | 'achievement' | 'schedule_update' | 'daily_task' | 'social_impact';
   title: string;
   description: string;
   metadata?: Record<string, any>;
@@ -19,7 +19,7 @@ const UserActivitySchema = new Schema<IUserActivity>(
     },
     activityType: {
       type: String,
-      enum: ['mock_test', 'study_topic', 'ai_question', 'saved_exam', 'achievement', 'schedule_update', 'daily_task'],
+      enum: ['mock_test', 'study_topic', 'ai_question', 'saved_exam', 'achievement', 'schedule_update', 'daily_task', 'social_impact'],
       required: true
     },
     title: {

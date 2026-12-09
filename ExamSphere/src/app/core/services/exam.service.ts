@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface BackendExam {
   _id: string;
@@ -58,7 +59,7 @@ export interface ExamQueryParams {
 @Injectable({ providedIn: 'root' })
 export class ExamService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/exams';
+  private readonly apiUrl = `${environment.apiUrl}/exams`;
 
   getExams(params?: ExamQueryParams): Observable<{ exams: BackendExam[]; pagination?: ExamPagination }> {
     let httpParams = new HttpParams();

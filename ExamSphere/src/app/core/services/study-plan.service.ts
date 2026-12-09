@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface StudyTaskItem {
   _id: string;
@@ -27,7 +28,7 @@ export interface StudyPlanItem {
 @Injectable({ providedIn: 'root' })
 export class StudyPlanService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/study-plans';
+  private readonly apiUrl = `${environment.apiUrl}/study-plans`;
 
   getPlan(examId: string): Observable<StudyPlanItem | null> {
     return this.http.get<{ success: boolean; data: StudyPlanItem }>(`${this.apiUrl}/${examId}`).pipe(

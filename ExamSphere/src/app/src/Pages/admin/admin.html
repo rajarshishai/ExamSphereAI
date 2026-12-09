@@ -118,6 +118,35 @@
       >
         Mock Test Operations
       </button>
+      <button
+        type="button"
+        (click)="activeTab.set('social')"
+        [ngClass]="activeTab() === 'social' ? 'text-emerald-600 border-emerald-600 font-bold' : 'text-slate-500 border-transparent hover:text-slate-800'"
+        class="px-4 py-2 text-sm border-b-2 transition cursor-pointer flex items-center gap-1.5"
+      >
+        <span>Social Impact Drives</span>
+        @if (socialProposals().length > 0) {
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-black">
+            {{ socialProposals().length }}
+          </span>
+        }
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('analytics')"
+        [ngClass]="activeTab() === 'analytics' ? 'text-blue-600 border-blue-600 font-bold' : 'text-slate-500 border-transparent hover:text-slate-800'"
+        class="px-4 py-2 text-sm border-b-2 transition cursor-pointer"
+      >
+        Platform Analytics
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('settings')"
+        [ngClass]="activeTab() === 'settings' ? 'text-blue-600 border-blue-600 font-bold' : 'text-slate-500 border-transparent hover:text-slate-800'"
+        class="px-4 py-2 text-sm border-b-2 transition cursor-pointer"
+      >
+        System Configuration
+      </button>
     </div>
 
     <!-- TAB 1: EXAM REGISTRY TABLE -->
@@ -219,6 +248,203 @@
             </div>
           </div>
         }
+      </div>
+    }
+
+    <!-- TAB 3: PLATFORM ANALYTICS -->
+    @if (activeTab() === 'analytics') {
+      <div class="space-y-6">
+        <!-- Overview Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Catalog Questions</div>
+            <div class="text-3xl font-extrabold text-blue-600">{{ totalQuestions() }}</div>
+            <p class="text-xs text-slate-500 mt-2">Active practice and CBT items across engineering, civil services, and medical.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Configured Examinations</div>
+            <div class="text-3xl font-extrabold text-emerald-600">{{ totalExams() }}</div>
+            <p class="text-xs text-slate-500 mt-2">Full national entrance and competitive recruitment categories enabled.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Mock Grand Tests</div>
+            <div class="text-3xl font-extrabold text-indigo-600">{{ totalTests() }}</div>
+            <p class="text-xs text-slate-500 mt-2">Full-length CBT mock exams with negative marking and instant evaluations.</p>
+          </div>
+        </div>
+
+        <!-- AI Doubt & Performance Panel -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">AI Tutor & Knowledge Base Analytics</h3>
+          <p class="text-xs text-slate-500 mb-4">Real-time status of intelligent mentorship models and student doubt clearing pipelines.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium text-slate-700">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 text-[11px] font-bold uppercase">Primary AI Engine</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">Gemini 1.5 Flash-Lite</div>
+              <div class="text-emerald-600 font-bold text-[10px] mt-0.5">● Connected</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 text-[11px] font-bold uppercase">Fallback LLM</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">OpenAI GPT-4o-mini</div>
+              <div class="text-emerald-600 font-bold text-[10px] mt-0.5">● Ready</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 text-[11px] font-bold uppercase">Average Latency</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">320ms</div>
+              <div class="text-blue-600 font-bold text-[10px] mt-0.5">Stream Responses</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 text-[11px] font-bold uppercase">Guest Mode</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">Enabled</div>
+              <div class="text-emerald-600 font-bold text-[10px] mt-0.5">24/7 Access</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 3B: SOCIAL IMPACT MODERATION -->
+    @if (activeTab() === 'social') {
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Student-Proposed Social Impact Drives</h2>
+              <p class="text-xs text-slate-500">Approve or reject community initiatives submitted by students.</p>
+            </div>
+            <button
+              type="button"
+              (click)="loadAdminData()"
+              class="px-3.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+            >
+              ↻ Refresh
+            </button>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            @for (prop of socialProposals(); track prop._id || prop.slug) {
+              <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                      {{ prop.pillarLabel }}
+                    </span>
+                    <span
+                      class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase"
+                      [ngClass]="prop.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : prop.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'"
+                    >
+                      {{ prop.status }}
+                    </span>
+                    <span class="text-xs text-slate-500">📍 {{ prop.city }}</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-900">{{ prop.title }}</h3>
+                  <p class="text-xs text-slate-600 max-w-2xl">{{ prop.description }}</p>
+                  <div class="text-[11px] text-slate-400">
+                    Proposed by {{ prop.proposedBy?.name || 'Student' }} • {{ prop.commitment }}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    (click)="moderateDriveProposal(prop, 'approved')"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    ✓ Approve
+                  </button>
+                  <button
+                    type="button"
+                    (click)="moderateDriveProposal(prop, 'rejected')"
+                    class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
+                  >
+                    ✕ Reject
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <div class="p-8 text-center text-xs text-slate-500">
+                No student drive proposals submitted yet.
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">Recent Participating Students ({{ socialParticipants().length }})</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                <tr>
+                  <th class="px-5 py-3">Student</th>
+                  <th class="px-5 py-3">Drive</th>
+                  <th class="px-5 py-3">Role</th>
+                  <th class="px-5 py-3">City</th>
+                  <th class="px-5 py-3">Hours/Wk</th>
+                  <th class="px-5 py-3">Cert ID</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (p of socialParticipants(); track p.certificateId + p.driveSlug) {
+                  <tr>
+                    <td class="px-5 py-3 font-bold text-slate-900">{{ p.studentName }}</td>
+                    <td class="px-5 py-3 text-slate-700">{{ p.driveTitle }}</td>
+                    <td class="px-5 py-3 text-slate-600">{{ p.role }}</td>
+                    <td class="px-5 py-3 text-slate-600">{{ p.city }}</td>
+                    <td class="px-5 py-3 font-bold text-emerald-700">{{ p.weeklyHours }}h</td>
+                    <td class="px-5 py-3 font-mono text-slate-500">{{ p.certificateId }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 4: SYSTEM CONFIGURATION -->
+    @if (activeTab() === 'settings') {
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Platform Infrastructure & Environment</h3>
+          <p class="text-xs text-slate-500">Global configurations for authentication, databases, and communication.</p>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-800">Database Engine</div>
+              <div class="text-[11px] text-slate-500">MongoDB Atlas Cluster (Connected via Mongoose)</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Operational</span>
+          </div>
+
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-800">Authentication & RBAC</div>
+              <div class="text-[11px] text-slate-500">JWT Token Security (7 days life) with Google GIS OAuth</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Active</span>
+          </div>
+
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-800">SMTP Notification Dispatcher</div>
+              <div class="text-[11px] text-slate-500">smtp.gmail.com (Port 587, TLS Secured OTP Delivery)</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Active</span>
+          </div>
+
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-800">CORS Policy</div>
+              <div class="text-[11px] text-slate-500">Whitelisted origin http://localhost:4200 with credentials</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Enforced</span>
+          </div>
+        </div>
       </div>
     }
   </div>

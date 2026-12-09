@@ -143,11 +143,28 @@ export const getStudyPlan = async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, message: 'Authentication required' });
     }
 
-    const examId = String(req.params.examId || '');
+    const examId = String(req.params.examId || '').trim();
     const filter: any = { userId: new mongoose.Types.ObjectId(userId) };
 
-    if (examId && mongoose.Types.ObjectId.isValid(examId)) {
-      filter.examId = new mongoose.Types.ObjectId(examId);
+    if (examId) {
+      let examObjectId: mongoose.Types.ObjectId | null = null;
+      if (mongoose.Types.ObjectId.isValid(examId)) {
+        examObjectId = new mongoose.Types.ObjectId(examId);
+      } else {
+        const cleanSlug = examId.toLowerCase();
+        const examDoc = await Exam.findOne({
+          $or: [
+            { slug: cleanSlug },
+            { name: new RegExp(`^${cleanSlug.replace(/[-_]/g, ' ')}$`, 'i') }
+          ]
+        });
+        if (examDoc) {
+          examObjectId = examDoc._id as mongoose.Types.ObjectId;
+        }
+      }
+      if (examObjectId) {
+        filter.examId = examObjectId;
+      }
     }
 
     let plan = await StudyPlan.findOne(filter).sort({ updatedAt: -1 });

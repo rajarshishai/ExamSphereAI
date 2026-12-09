@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService, AuthUser } from '../../../core/services/auth.service/auth.service';
 import { ProfileService } from '../../../core/services/profile.service';
-import { ThemeService } from '../../../core/services/theme.service';
 import { SavedExamService, TodayNotificationTask } from '../../../core/services/saved-exam.service';
 
 @Component({
@@ -16,7 +15,6 @@ import { SavedExamService, TodayNotificationTask } from '../../../core/services/
 export class Navbar implements OnInit {
   private authService = inject(AuthService);
   private profileService = inject(ProfileService);
-  private themeService = inject(ThemeService);
   public savedExamService = inject(SavedExamService);
   private router = inject(Router);
   private elementRef = inject(ElementRef);
@@ -123,14 +121,6 @@ export class Navbar implements OnInit {
     return !!this.authService.getToken();
   }
 
-  get isDarkMode(): boolean {
-    return this.themeService.isDarkMode();
-  }
-
-  toggleTheme(): void {
-    this.themeService.toggleDarkMode();
-  }
-
   toggleMobileMenu(): void {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
     if (this.isMobileMenuOpen) {
@@ -181,5 +171,12 @@ export class Navbar implements OnInit {
     if (!this.elementRef.nativeElement.contains(target)) {
       this.isProfileDropdownOpen = false;
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.isProfileDropdownOpen = false;
+    this.isMobileMenuOpen = false;
+    this.showNotificationsModal = false;
   }
 }

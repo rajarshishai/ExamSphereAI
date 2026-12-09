@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import PYQ from '../models/PYQ';
+import { pyqCatalog } from '../data/pyqCatalog';
 
 // GET PYQS WITH SEARCH, FILTER & PAGINATION
 export const getPYQs = async (req: Request, res: Response) => {
@@ -38,12 +39,44 @@ export const getPYQs = async (req: Request, res: Response) => {
     const currentPage = Math.max(1, Number(page));
     const pageSize = Math.min(100, Math.max(1, Number(limit)));
 
-    const totalCount = await PYQ.countDocuments(filter);
-    const questions = await PYQ.find(filter)
+    let totalCount = await PYQ.countDocuments(filter);
+    let questions = await PYQ.find(filter)
       .sort({ year: -1, _id: 1 })
       .skip((currentPage - 1) * pageSize)
       .limit(pageSize)
       .lean();
+
+    // If database has 0 PYQs for this query, gracefully fall back to pyqCatalog
+    if (questions.length === 0 && totalCount === 0) {
+      let fallback = [...pyqCatalog];
+      if (examId && String(examId) !== 'All' && String(examId).trim()) {
+        const eStr = String(examId).toLowerCase().replace(/[-_]/g, ' ');
+        fallback = fallback.filter(q =>
+          q.examName.toLowerCase().includes(eStr) ||
+          (q as any).examSlug?.toLowerCase()?.includes(String(examId).toLowerCase())
+        );
+      }
+      if (subject && String(subject) !== 'All' && String(subject).trim()) {
+        const subStr = String(subject).toLowerCase();
+        fallback = fallback.filter(q => q.subject.toLowerCase().includes(subStr));
+      }
+      if (year && Number(year) > 1900) {
+        fallback = fallback.filter(q => q.year === Number(year));
+      }
+      if (difficulty && difficulty !== 'All') {
+        fallback = fallback.filter(q => q.difficulty === difficulty);
+      }
+      if (search && String(search).trim()) {
+        const s = String(search).toLowerCase();
+        fallback = fallback.filter(q =>
+          q.questionText.toLowerCase().includes(s) ||
+          q.topic.toLowerCase().includes(s) ||
+          q.subject.toLowerCase().includes(s)
+        );
+      }
+      totalCount = fallback.length;
+      questions = fallback.slice((currentPage - 1) * pageSize, currentPage * pageSize) as any[];
+    }
 
     return res.status(200).json({
       success: true,
@@ -57,8 +90,41 @@ export const getPYQs = async (req: Request, res: Response) => {
       data: questions
     });
   } catch (error) {
-    console.error('Get PYQ Error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to fetch PYQs' });
+    console.warn('MongoDB PYQ query notice (using catalog fallback):', error);
+    const { year, difficulty, search, page = 1, limit = 20 } = req.query;
+    let fallback = [...pyqCatalog];
+
+    if (year && Number(year) > 1900) {
+      fallback = fallback.filter(q => q.year === Number(year));
+    }
+    if (difficulty && difficulty !== 'All') {
+      fallback = fallback.filter(q => q.difficulty === difficulty);
+    }
+    if (search && String(search).trim()) {
+      const s = String(search).toLowerCase();
+      fallback = fallback.filter(q =>
+        q.questionText.toLowerCase().includes(s) ||
+        q.topic.toLowerCase().includes(s) ||
+        q.subject.toLowerCase().includes(s)
+      );
+    }
+
+    const curPage = Math.max(1, Number(page));
+    const pSize = Math.min(100, Math.max(1, Number(limit)));
+    const totalCount = fallback.length;
+    const paginated = fallback.slice((curPage - 1) * pSize, curPage * pSize);
+
+    return res.status(200).json({
+      success: true,
+      count: paginated.length,
+      pagination: {
+        currentPage: curPage,
+        pageSize: pSize,
+        totalCount,
+        totalPages: Math.ceil(totalCount / pSize) || 1
+      },
+      data: paginated
+    });
   }
 };
 

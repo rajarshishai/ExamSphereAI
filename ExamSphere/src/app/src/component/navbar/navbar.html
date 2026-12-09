@@ -5,70 +5,71 @@
       <!-- LEFT: ExamSphere AI Logo -->
       <div class="flex-shrink-0 flex items-center">
         <a routerLink="/" (click)="closeMobileMenu()" class="flex items-center gap-2.5 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 flex items-center justify-center text-white font-bold shadow-md shadow-blue-200 group-hover:scale-105 transition-all">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-            </svg>
+          <div class="w-11 h-11 rounded-xl bg-[#050A18] border border-blue-200/90 shadow-md shadow-blue-200/70 overflow-hidden flex items-center justify-center p-0.5 group-hover:scale-105 transition-all">
+            <img
+              src="/assets/examsphere-logo-icon.png"
+              alt="ExamSphere AI Logo"
+              class="w-full h-full object-contain"
+            />
           </div>
-          <span class="text-xl font-extrabold text-[#172F61] tracking-tight">
-            ExamSphere <span class="text-blue-600">AI</span>
-          </span>
+          <div class="leading-tight">
+            <span class="block text-xl font-extrabold text-[#172F61] tracking-tight">
+              ExamSphere <span class="text-blue-600">AI</span>
+            </span>
+          </div>
         </a>
       </div>
 
       <!-- CENTER: Navigation Links (Desktop) -->
-      <nav class="hidden xl:flex items-center space-x-1 bg-slate-100/70 p-1.5 rounded-full border border-slate-200/80 text-xs font-semibold">
+      <nav class="hidden xl:flex items-center space-x-0.5 bg-slate-100/70 p-1.5 rounded-full border border-slate-200/80 text-xs font-semibold">
         <a routerLink="/dashboard" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold" [routerLinkActiveOptions]="{exact: true}"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Home
         </a>
         <!-- <a routerLink="/ai-mentor" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all flex items-center gap-1.5">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           AI Mentor
         </a> -->
         <a routerLink="/explore-exams" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Exams
         </a>
-        <!-- <a routerLink="/preparation" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all font-extrabold text-blue-700 bg-blue-50/50">
-          Preparation
-        </a> -->
         <!-- <a routerLink="/syllabus" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Syllabus
         </a> -->
-        <!-- <a routerLink="/mock-tests" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+        <a routerLink="/mock-tests" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all whitespace-nowrap">
           Mock Tests
-        </a> -->
+        </a>
         <!-- <a routerLink="/study-planner" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Planner
         </a> -->
         <!-- <a routerLink="/pyq-bank" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           PYQs
         </a> -->
-        <!-- <a routerLink="/activities" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
-          Activities
-        </a> -->
         <a routerLink="/features" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Features
         </a>
         <a routerLink="/resources" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
           Resources
         </a>
+        <a routerLink="/social-impact" routerLinkActive="bg-white text-emerald-700 shadow-xs font-bold"
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-emerald-700 hover:bg-white/60 transition-all whitespace-nowrap flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Social Impact
+        </a>
         <a routerLink="/about" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all whitespace-nowrap">
           About us
         </a>
         <a routerLink="/contact" routerLinkActive="bg-white text-blue-600 shadow-xs font-bold"
-           class="px-3 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all">
+           class="px-2.5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/60 transition-all whitespace-nowrap">
           Contact us
         </a>
       </nav>
@@ -293,9 +294,9 @@
                       </div>
                     </a>
 
-                    <!-- 4. My Performance & Progress -->
+                    <!-- 4. My Performance (Mock Test Heatmap) -->
                     <a
-                      (click)="navigateTo('/activities', { tab: 'progress' })"
+                      (click)="navigateTo('/performance')"
                       class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-50/80 transition-colors cursor-pointer group"
                     >
                       <div class="w-7 h-7 rounded-lg bg-emerald-100/80 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -305,7 +306,7 @@
                       </div>
                       <div>
                         <div class="font-bold text-slate-900 group-hover:text-emerald-600">My Performance</div>
-                        <div class="text-[11px] text-slate-500">Learning statistics and achievements</div>
+                        <div class="text-[11px] text-slate-500">Mock test heatmap, strong &amp; weak subjects</div>
                       </div>
                     </a>
 
@@ -428,7 +429,7 @@
               <a routerLink="/profile" (click)="closeMobileMenu()" class="p-2 rounded-xl bg-white border border-slate-200/80 text-slate-800 text-center hover:bg-slate-50">Security</a>
             } @else {
               <a routerLink="/profile" (click)="closeMobileMenu()" class="p-2 rounded-xl bg-white border border-slate-200/80 text-blue-700 text-center hover:bg-blue-50">My Profile</a>
-              <a routerLink="/activities" (click)="closeMobileMenu()" class="p-2 rounded-xl bg-white border border-slate-200/80 text-purple-700 text-center hover:bg-purple-50">My Activities</a>
+              <a routerLink="/performance" (click)="closeMobileMenu()" class="p-2 rounded-xl bg-white border border-slate-200/80 text-emerald-700 text-center hover:bg-emerald-50">My Performance</a>
             }
           </div>
         </div>
@@ -458,6 +459,10 @@
       <a routerLink="/activities" (click)="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600">My Activities & Progress</a>
       <a routerLink="/features" (click)="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Features</a>
       <a routerLink="/resources" (click)="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Resources</a>
+      <a routerLink="/social-impact" (click)="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Social Impact & Community</span>
+      </a>
 
       <!-- Mobile Notifications Quick Access -->
       <button
@@ -480,18 +485,7 @@
         }
       </button>
 
-      <div class="pt-4 border-t border-slate-100 flex items-center justify-between px-2 mb-2">
-        <span class="text-xs font-bold text-slate-600">Interface Theme</span>
-        <button
-          type="button"
-          (click)="toggleTheme()"
-          class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-slate-50 flex items-center gap-1.5"
-        >
-          
-        </button>
-      </div>
-
-      <div class="pt-2">
+      <div class="pt-4 border-t border-slate-100">
         @if (isLoggedIn) {
           <button (click)="logout()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
             Logout
@@ -508,8 +502,14 @@
 
 <!-- NOTIFICATIONS & DAILY REMINDERS MODAL -->
 @if (showNotificationsModal) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 animate-in zoom-in-95 duration-150 flex flex-col max-h-[88vh]">
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Reminders and Daily Tasks"
+    (click)="closeNotifications()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+  >
+    <div (click)="$event.stopPropagation()" class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 animate-in zoom-in-95 duration-150 flex flex-col max-h-[88vh]">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 mb-4 shrink-0">
@@ -526,7 +526,11 @@
         </div>
 
         <div class="flex items-center gap-2">
-          @if (remainingTasksCount > 0) {
+          @if (!isLoggedIn) {
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+              🔒 Login Required
+            </span>
+          } @else if (remainingTasksCount > 0) {
             <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 animate-pulse border border-rose-200">
               {{ remainingTasksCount }} Tasks Left Today
             </span>
@@ -542,84 +546,142 @@
       <!-- Scrollable Content -->
       <div class="overflow-y-auto space-y-4 pr-1 flex-1">
         
-        <!-- SECTION 1: TODAY'S REMAINING WORK FOR SAVED EXAMS -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>Today's Remaining Work</span>
-            </span>
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold text-slate-500">
-                {{ remainingTasks.length }} remaining
-              </span>
-              @if (remainingTasks.length > 1) {
-                <button
-                  type="button"
-                  (click)="markAllTodayTasksDone()"
-                  class="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
-                >
-                  Mark all done ✓
-                </button>
-              }
+        @if (!isLoggedIn) {
+          <!-- GUEST EMPTY STATE: LOGIN NOW CARD -->
+          <div class="p-6 rounded-2xl bg-gradient-to-b from-blue-50/70 via-indigo-50/40 to-slate-50 border border-blue-100/90 text-center space-y-4 shadow-2xs">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white shadow-sm border border-blue-100 flex items-center justify-center text-3xl">
+              🔔
+            </div>
+            
+            <div class="space-y-1.5">
+              <h4 class="text-base font-black text-slate-900 tracking-tight">Login now to access this website</h4>
+              <p class="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                Before logging in, notifications and personal daily reminders are not accessible. Sign in to your account to unlock your daily study tasks, track saved examinations, and receive official examination alerts.
+              </p>
+            </div>
+
+            <!-- Features unlocked after login -->
+            <div class="p-3.5 rounded-xl bg-white/80 border border-slate-200/80 text-left space-y-2 max-w-sm mx-auto">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Unlocked After Login:</div>
+              <div class="space-y-1.5 text-xs text-slate-700 font-semibold">
+                <div class="flex items-center gap-2">
+                  <span class="text-blue-600">⚡</span>
+                  <span>Personalized daily preparation tasks & study reminders</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-emerald-600">📚</span>
+                  <span>Saved examination syllabus & progress sync across devices</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-amber-500">🔥</span>
+                  <span>Learning streak counter & daily goal completions</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-indigo-600">📢</span>
+                  <span>Official exam notification announcements & admit card updates</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-xs mx-auto">
+              <a
+                routerLink="/auth"
+                (click)="closeNotifications()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Login Now</span>
+                <span>→</span>
+              </a>
+              <a
+                routerLink="/auth"
+                [queryParams]="{ mode: 'register' }"
+                (click)="closeNotifications()"
+                class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs border border-slate-200 shadow-2xs transition text-center cursor-pointer"
+              >
+                Create Account
+              </a>
             </div>
           </div>
-
-          @if (remainingTasks.length > 0) {
-            <div class="space-y-2.5">
-              @for (task of remainingTasks; track task.taskId) {
-                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50/70 via-orange-50/40 to-slate-50 border border-amber-200/80 flex items-center justify-between gap-3 shadow-2xs hover:border-amber-400 transition">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 truncate max-w-[140px]">
-                        {{ task.examName }}
-                      </span>
-                      <span class="text-[10px] text-slate-500 font-semibold">
-                        ⏱️ ~{{ task.estimatedMinutes }} mins
-                      </span>
-                    </div>
-                    <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
-                      {{ task.title }}
-                    </div>
-                  </div>
-
-                  <!-- Quick Mark Done Button -->
+        } @else {
+          <!-- SECTION 1: TODAY'S REMAINING WORK FOR SAVED EXAMS (LOGGED IN ONLY) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <span>⚡</span>
+                <span>Today's Remaining Work</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500">
+                  {{ remainingTasks.length }} remaining
+                </span>
+                @if (remainingTasks.length > 1) {
                   <button
                     type="button"
-                    (click)="markTaskDone(task, $event)"
-                    class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center gap-1 cursor-pointer"
-                    title="Mark this daily task as done"
+                    (click)="markAllTodayTasksDone()"
+                    class="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
                   >
-                    <span>✓</span>
-                    <span>Done</span>
+                    Mark all done ✓
                   </button>
-                </div>
-              }
-            </div>
-          } @else {
-            <!-- Empty Remaining Tasks State -->
-            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center space-y-1.5">
-              <div class="text-2xl">🎉</div>
-              <div class="text-xs font-black text-emerald-900">
-                All daily tasks are complete for today!
+                }
               </div>
-              <p class="text-[11px] text-emerald-700 max-w-sm mx-auto">
-                Outstanding commitment to your study schedule! Your learning streak is active.
-              </p>
-              @if (savedExamService.savedCount() === 0) {
-                <div class="pt-2">
-                  <button
-                    type="button"
-                    (click)="goToExploreExams()"
-                    class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px] shadow-2xs hover:bg-indigo-700 transition cursor-pointer"
-                  >
-                    Save an Exam in Explore Exams →
-                  </button>
-                </div>
-              }
             </div>
-          }
-        </div>
+
+            @if (remainingTasks.length > 0) {
+              <div class="space-y-2.5">
+                @for (task of remainingTasks; track task.taskId) {
+                  <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50/70 via-orange-50/40 to-slate-50 border border-amber-200/80 flex items-center justify-between gap-3 shadow-2xs hover:border-amber-400 transition">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 truncate max-w-[140px]">
+                          {{ task.examName }}
+                        </span>
+                        <span class="text-[10px] text-slate-500 font-semibold">
+                          ⏱️ ~{{ task.estimatedMinutes }} mins
+                        </span>
+                      </div>
+                      <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
+                        {{ task.title }}
+                      </div>
+                    </div>
+
+                    <!-- Quick Mark Done Button -->
+                    <button
+                      type="button"
+                      (click)="markTaskDone(task, $event)"
+                      class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      title="Mark this daily task as done"
+                    >
+                      <span>✓</span>
+                      <span>Done</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <!-- Empty Remaining Tasks State -->
+              <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center space-y-1.5">
+                <div class="text-2xl">🎉</div>
+                <div class="text-xs font-black text-emerald-900">
+                  All daily tasks are complete for today!
+                </div>
+                <p class="text-[11px] text-emerald-700 max-w-sm mx-auto">
+                  Outstanding commitment to your study schedule! Your learning streak is active.
+                </p>
+                @if (savedExamService.savedCount() === 0) {
+                  <div class="pt-2">
+                    <button
+                      type="button"
+                      (click)="goToExploreExams()"
+                      class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px] shadow-2xs hover:bg-indigo-700 transition cursor-pointer"
+                    >
+                      Save an Exam in Explore Exams →
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
 
         <!-- SECTION 2: SYSTEM & EXAM UPDATES -->
         <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -652,14 +714,24 @@
         >
           Close
         </button>
-        <button
-          type="button"
-          (click)="goToExploreExams()"
-          class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
-        >
-          <span>★</span>
-          <span>Manage Saved Exams</span>
-        </button>
+        @if (isLoggedIn) {
+          <button
+            type="button"
+            (click)="goToExploreExams()"
+            class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <span>★</span>
+            <span>Manage Saved Exams</span>
+          </button>
+        } @else {
+          <a
+            routerLink="/auth"
+            (click)="closeNotifications()"
+            class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 text-center"
+          >
+            <span>Login Now →</span>
+          </a>
+        }
       </div>
 
     </div>

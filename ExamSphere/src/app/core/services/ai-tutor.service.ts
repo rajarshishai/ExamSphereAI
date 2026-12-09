@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, map, catchError, from } from 'rxjs';
 import { AiSearchEngineService } from './ai-search-engine.service';
+import { environment } from '../../../environments/environment';
 
 export type AIMentorMode =
   | 'academic_doubt'
@@ -87,14 +88,14 @@ export interface ApiResponse<T> {
 export class AiTutorService {
   private http = inject(HttpClient);
   private searchEngine = inject(AiSearchEngineService);
-  private readonly apiUrl = 'http://localhost:5000/api/ai-tutor';
+  private readonly apiUrl = `${environment.apiUrl}/ai-tutor`;
 
   private getHeaders(): HttpHeaders {
     let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     if (typeof localStorage !== 'undefined') {
       const token = localStorage.getItem('examsphere_token') || sessionStorage.getItem('examsphere_token');
-      if (token) {
-        headers = headers.set('Authorization', `Bearer ${token}`);
+      if (token && token.trim() && token !== 'null' && token !== 'undefined') {
+        headers = headers.set('Authorization', `Bearer ${token.trim()}`);
       }
     }
     return headers;

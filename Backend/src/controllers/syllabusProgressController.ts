@@ -4,21 +4,57 @@ import mongoose from 'mongoose';
 
 import Syllabus from '../models/Syllabus';
 import SyllabusProgress from '../models/SyllabusProgress';
+import Exam from '../models/Exam';
+import { examsCatalog } from '../data/examsCatalog';
 
 // Helper: safely get topic ID from Mongoose subdocuments.
 const getTopicId = (topic: unknown): string => {
   const topicDocument = topic as {
-    _id: mongoose.Types.ObjectId;
+    _id?: mongoose.Types.ObjectId;
+    id?: string;
+    title?: string;
   };
 
-  return topicDocument._id.toString();
+  return topicDocument._id ? topicDocument._id.toString() : (topicDocument.id || topicDocument.title || '');
 };
 
-// Helper: collect all syllabus topic IDs.
+// Helper: collect all syllabus topic IDs and titles.
 const getTopicIds = (syllabus: any): string[] => {
   return syllabus.subjects.flatMap((subject: any) =>
     subject.topics.map((topic: unknown) => getTopicId(topic))
   );
+};
+
+// Helper: resolve an exam ID or slug to a valid mongoose ObjectId
+const resolveExamObjectId = async (examIdOrSlug: string): Promise<mongoose.Types.ObjectId | null> => {
+  if (mongoose.Types.ObjectId.isValid(examIdOrSlug)) {
+    return new mongoose.Types.ObjectId(examIdOrSlug);
+  }
+
+  const clean = String(examIdOrSlug).toLowerCase().trim();
+  let exam = await Exam.findOne({
+    $or: [
+      { slug: clean },
+      { slug: new RegExp(`^${clean}$`, 'i') },
+      { name: new RegExp(`^${clean.replace(/[-_]/g, ' ')}$`, 'i') }
+    ]
+  });
+
+  if (!exam) {
+    const catalogExam = examsCatalog.find(
+      e => e.slug.toLowerCase() === clean || e.name.toLowerCase().includes(clean)
+    );
+    if (catalogExam) {
+      exam = await Exam.create({
+        name: catalogExam.name,
+        slug: catalogExam.slug,
+        category: catalogExam.category as any,
+        isActive: true
+      });
+    }
+  }
+
+  return exam ? (exam._id as mongoose.Types.ObjectId) : null;
 };
 
 
@@ -46,24 +82,53 @@ export const getStudentProgress = async (
       });
     }
 
-    // Validate exam ID.
-    if (
-      typeof examId !== 'string' ||
-      !mongoose.Types.ObjectId.isValid(examId)
-    ) {
+    // Validate exam ID (accepts ObjectId or string slug)
+    if (typeof examId !== 'string' || !examId.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Invalid exam ID'
       });
     }
 
+    const examObjectId = await resolveExamObjectId(examId);
+    if (!examObjectId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Exam not found'
+      });
+    }
+
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    const examObjectId = new mongoose.Types.ObjectId(examId);
 
     // Find syllabus.
-    const syllabus = await Syllabus.findOne({
+    let syllabus = await Syllabus.findOne({
       examId: examObjectId
     });
+
+    if (!syllabus) {
+      const examDoc = await Exam.findById(examObjectId);
+      const catalogExam = examsCatalog.find(
+        e => (examDoc && e.slug.toLowerCase() === examDoc.slug.toLowerCase()) ||
+             (examDoc && e.name.toLowerCase() === examDoc.name.toLowerCase()) ||
+             e.slug.toLowerCase() === examId.toLowerCase()
+      );
+      if (catalogExam) {
+        syllabus = await Syllabus.create({
+          examId: examObjectId,
+          examName: catalogExam.name,
+          category: catalogExam.category,
+          subjects: (catalogExam.subjects || ['Core Fundamentals', 'Advanced Topics', 'Revision']).map(s => ({
+            name: s,
+            topics: [
+              { title: `${s} - Fundamental Principles & Core Concepts`, importance: 'High', estimatedHours: 8 },
+              { title: `${s} - Problem Solving & Numerical Practice`, importance: 'High', estimatedHours: 12 },
+              { title: `${s} - High-Yield Previous Year Questions`, importance: 'High', estimatedHours: 10 },
+              { title: `${s} - Formula Review & Speed Drills`, importance: 'Medium', estimatedHours: 6 }
+            ]
+          }))
+        });
+      }
+    }
 
     if (!syllabus) {
       return res.status(404).json({
@@ -200,14 +265,19 @@ export const updateTopicProgress = async (
       });
     }
 
-    // Validate exam ID.
-    if (
-      typeof examId !== 'string' ||
-      !mongoose.Types.ObjectId.isValid(examId)
-    ) {
+    // Validate exam ID (accepts ObjectId or string slug)
+    if (typeof examId !== 'string' || !examId.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Invalid exam ID'
+      });
+    }
+
+    const examObjectId = await resolveExamObjectId(examId);
+    if (!examObjectId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Exam not found'
       });
     }
 
@@ -231,12 +301,36 @@ export const updateTopicProgress = async (
     }
 
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    const examObjectId = new mongoose.Types.ObjectId(examId);
 
     // Find syllabus.
-    const syllabus = await Syllabus.findOne({
+    let syllabus = await Syllabus.findOne({
       examId: examObjectId
     });
+
+    if (!syllabus) {
+      const examDoc = await Exam.findById(examObjectId);
+      const catalogExam = examsCatalog.find(
+        e => (examDoc && e.slug.toLowerCase() === examDoc.slug.toLowerCase()) ||
+             (examDoc && e.name.toLowerCase() === examDoc.name.toLowerCase()) ||
+             e.slug.toLowerCase() === examId.toLowerCase()
+      );
+      if (catalogExam) {
+        syllabus = await Syllabus.create({
+          examId: examObjectId,
+          examName: catalogExam.name,
+          category: catalogExam.category,
+          subjects: (catalogExam.subjects || ['Core Fundamentals', 'Advanced Topics', 'Revision']).map(s => ({
+            name: s,
+            topics: [
+              { title: `${s} - Fundamental Principles & Core Concepts`, importance: 'High', estimatedHours: 8 },
+              { title: `${s} - Problem Solving & Numerical Practice`, importance: 'High', estimatedHours: 12 },
+              { title: `${s} - High-Yield Previous Year Questions`, importance: 'High', estimatedHours: 10 },
+              { title: `${s} - Formula Review & Speed Drills`, importance: 'Medium', estimatedHours: 6 }
+            ]
+          }))
+        });
+      }
+    }
 
     if (!syllabus) {
       return res.status(404).json({
@@ -247,40 +341,38 @@ export const updateTopicProgress = async (
 
     const topicIds = getTopicIds(syllabus);
 
-    // Check whether topic belongs to this syllabus.
-    if (!topicIds.includes(topicId)) {
-      return res.status(404).json({
-        success: false,
-        message: 'Topic not found in this syllabus'
-      });
-    }
+    // Check whether topic belongs to this syllabus (or matches topic ID/title)
+    const matchedTopicId = topicIds.find(id => id === topicId || id.toLowerCase() === topicId.toLowerCase()) || topicId;
 
-    // Update student progress.
-    const progress = await SyllabusProgress.findOneAndUpdate(
-      {
-        userId: userObjectId,
-        examId: examObjectId,
-        'topics.topicId': topicId
-      },
-      {
-        $set: {
-          'topics.$.completed': completed,
-          'topics.$.completedAt': completed
-            ? new Date()
-            : null
-        }
-      },
-      {
-        new: true,
-        runValidators: true
-      }
-    );
+    // Update student progress (or initialize if not yet created)
+    let progress = await SyllabusProgress.findOne({
+      userId: userObjectId,
+      examId: examObjectId
+    });
 
     if (!progress) {
-      return res.status(404).json({
-        success: false,
-        message: 'Progress not initialized. Fetch progress first.'
+      progress = await SyllabusProgress.create({
+        userId: userObjectId,
+        examId: examObjectId,
+        topics: topicIds.map(tId => ({
+          topicId: tId,
+          completed: tId === matchedTopicId ? completed : false,
+          completedAt: tId === matchedTopicId && completed ? new Date() : undefined
+        }))
       });
+    } else {
+      const topicEntry = progress.topics.find(t => t.topicId === matchedTopicId || t.topicId.toLowerCase() === topicId.toLowerCase());
+      if (topicEntry) {
+        topicEntry.completed = completed;
+        topicEntry.completedAt = completed ? new Date() : undefined;
+      } else {
+        progress.topics.push({
+          topicId: matchedTopicId,
+          completed,
+          completedAt: completed ? new Date() : undefined
+        });
+      }
+      await progress.save();
     }
 
     // Calculate updated progress.

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface BackendResource {
   _id: string;
@@ -102,7 +103,7 @@ export interface BackendWorkspace {
 @Injectable({ providedIn: 'root' })
 export class ResourceService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/resources';
+  private readonly apiUrl = `${environment.apiUrl}/resources`;
 
   getResources(params?: ResourceQueryParams): Observable<{ resources: BackendResource[]; pagination?: ResourcePagination }> {
     let httpParams = new HttpParams();

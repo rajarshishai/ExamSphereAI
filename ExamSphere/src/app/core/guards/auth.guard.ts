@@ -11,8 +11,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const toastService = inject(ToastService);
 
-  const token = authService.getToken();
-  if (token) {
+  if (authService.isLoggedIn()) {
     return true;
   }
 
@@ -29,8 +28,7 @@ export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const token = authService.getToken();
-  if (!token) {
+  if (!authService.isLoggedIn()) {
     return true;
   }
 

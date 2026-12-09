@@ -25,6 +25,7 @@ import activityRoutes from './routes/activityRoutes';
 import resourceRoutes from './routes/resourceRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
 import savedExamRoutes from './routes/savedExamRoutes';
+import socialImpactRoutes from './routes/socialImpactRoutes';
 
 // =====================================
 // ENVIRONMENT CONFIGURATION
@@ -64,24 +65,42 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 // =====================================
 
 const app: Application = express();
+app.disable('x-powered-by');
 
 // =====================================
-// MIDDLEWARE
+// MIDDLEWARE & SECURITY HEADERS
 // =====================================
 
-const allowedOrigins = [
+app.use((req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  next();
+});
+
+const envOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([
   'http://localhost:4200',
   'http://127.0.0.1:4200',
   'http://localhost:5000',
-  'http://127.0.0.1:5000'
-];
+  'http://127.0.0.1:5000',
+  ...envOrigins
+]));
 
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-    return callback(null, true);
+    if (process.env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
@@ -143,6 +162,7 @@ app.get('/api/ai-tutor/status', (req: Request, res: Response) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/exams', examRoutes);
 app.use('/api/syllabuses', syllabusRoutes);
+app.use('/api/syllabus', syllabusRoutes);
 app.use('/api/syllabus-progress', syllabusProgressRoutes);
 app.use('/api/ai-tutor', aiTutorRoutes);
 app.use('/api/mock-tests', mockTestRoutes);
@@ -154,6 +174,7 @@ app.use('/api/activities', activityRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/saved-exams', savedExamRoutes);
+app.use('/api/social-impact', socialImpactRoutes);
 
 // =====================================
 // 404 ROUTE HANDLER
@@ -185,14 +206,12 @@ app.use((
 });
 
 // =====================================
-// START SERVER
+// START SERVER (RESILIENT STARTUP)
 // =====================================
 
-const startServer = async (): Promise<void> => {
+const startServer = (): void => {
   try {
-    await connectDB();
-
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log('======================================');
       console.log('       ExamSphere AI Backend');
       console.log('======================================');
@@ -201,11 +220,23 @@ const startServer = async (): Promise<void> => {
       console.log(`Auth:   http://localhost:${PORT}/api/auth`);
       console.log(`AI:     http://localhost:${PORT}/api/ai-tutor/status`);
       console.log('======================================');
+
+      // Initiate MongoDB Atlas connection non-blockingly
+      connectDB().catch((err) => {
+        console.warn('Initial DB connection attempt notice:', err?.message || err);
+      });
+    });
+
+    server.on('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use. Please terminate existing process or configure another PORT.`);
+      } else {
+        console.error('Server error:', err);
+      }
     });
 
   } catch (error) {
     console.error('Server startup failed:', error);
-    process.exit(1);
   }
 };
 

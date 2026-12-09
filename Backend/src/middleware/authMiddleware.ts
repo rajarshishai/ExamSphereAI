@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/user';
+import { getMemoryUserById } from '../utils/userStore';
 
 interface JwtPayload {
   id: string;
@@ -44,9 +45,24 @@ const protect = async (
 
     const decoded = jwt.verify(token, secret) as JwtPayload;
 
-    const user = await User.findById(decoded.id).select(
-      '-password'
-    );
+    let user: any = null;
+    try {
+      user = await User.findById(decoded.id).select('-password');
+    } catch {
+      user = null;
+    }
+
+    if (!user) {
+      const memoryUser = getMemoryUserById(decoded.id);
+      if (memoryUser) {
+        user = {
+          _id: memoryUser.id,
+          name: memoryUser.name,
+          email: memoryUser.email || '',
+          role: memoryUser.role
+        };
+      }
+    }
 
     if (!user) {
       res.status(401).json({
@@ -80,14 +96,29 @@ export const optionalAuth = async (
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
-
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.split(' ')[1];
       const secret = process.env.JWT_SECRET;
-
       if (token && secret) {
         const decoded = jwt.verify(token, secret) as JwtPayload;
-        const user = await User.findById(decoded.id).select('-password');
+        let user: any = null;
+        try {
+          user = await User.findById(decoded.id).select('-password');
+        } catch {
+          user = null;
+        }
+
+        if (!user) {
+          const memoryUser = getMemoryUserById(decoded.id);
+          if (memoryUser) {
+            user = {
+              _id: memoryUser.id,
+              name: memoryUser.name,
+              email: memoryUser.email || '',
+              role: memoryUser.role
+            };
+          }
+        }
 
         if (user) {
           req.user = {
@@ -100,7 +131,7 @@ export const optionalAuth = async (
       }
     }
   } catch {
-    // Continue as guest
+    // Optional auth silently continues
   }
   next();
 };

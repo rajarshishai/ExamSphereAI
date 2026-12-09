@@ -1,0 +1,37 @@
+/* Premium Social Impact Page Animations */
+:host {
+  display: block;
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.banner-float-card {
+  animation: floatSubtle 5.5s ease-in-out infinite;
+}
+
+.banner-float-card-delayed {
+  animation: floatSubtle 6.5s ease-in-out 1.5s infinite;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

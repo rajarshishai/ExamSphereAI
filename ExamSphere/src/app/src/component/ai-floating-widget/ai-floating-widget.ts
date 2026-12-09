@@ -14,6 +14,7 @@ import {
 } from '../../../core/services/ai-tutor.service';
 import { AiSearchEngineService } from '../../../core/services/ai-search-engine.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { AuthService } from '../../../core/services/auth.service/auth.service';
 
 export interface FloatingWidgetMessage extends ChatMessage {
   id: string;
@@ -31,9 +32,14 @@ export interface FloatingWidgetMessage extends ChatMessage {
 export class AiFloatingWidget implements OnInit, OnDestroy, AfterViewChecked {
   private aiTutorService = inject(AiTutorService);
   private searchEngine = inject(AiSearchEngineService);
+  private authService = inject(AuthService);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   private toastService = inject(ToastService);
+
+  get isLoggedIn(): boolean {
+    return !!this.authService.getToken();
+  }
 
   @ViewChild('widgetScrollContainer') private widgetScrollContainer!: ElementRef;
 

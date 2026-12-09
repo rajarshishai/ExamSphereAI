@@ -4,8 +4,11 @@ export interface IQuestionAnswer {
   questionIndex: number;
   selectedOptionIndex: number;
   isCorrect: boolean;
+  isAttempted?: boolean;
   marksAwarded: number;
   subject: string;
+  topic?: string;
+  difficulty?: 'Easy' | 'Medium' | 'Hard';
 }
 
 export interface ITestAttempt extends Document {
@@ -31,8 +34,11 @@ const QuestionAnswerSchema = new Schema<IQuestionAnswer>(
     questionIndex: { type: Number, required: true },
     selectedOptionIndex: { type: Number, required: true },
     isCorrect: { type: Boolean, required: true },
+    isAttempted: { type: Boolean },
     marksAwarded: { type: Number, default: 0 },
-    subject: { type: String, default: 'General' }
+    subject: { type: String, default: 'General' },
+    topic: { type: String },
+    difficulty: { type: String, enum: ['Easy', 'Medium', 'Hard'] }
   },
   { _id: false }
 );

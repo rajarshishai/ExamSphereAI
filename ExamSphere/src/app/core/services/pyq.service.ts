@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface PYQItem {
   _id: string;
@@ -30,7 +31,7 @@ export interface PYQResponse {
 @Injectable({ providedIn: 'root' })
 export class PyqService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/pyqs';
+  private readonly apiUrl = `${environment.apiUrl}/pyqs`;
 
   getPYQs(params?: {
     examId?: string;

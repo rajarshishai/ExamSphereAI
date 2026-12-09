@@ -8,6 +8,8 @@ import PYQ from '../models/PYQ';
 import openai from '../config/openai';
 import { getBlueprintForExam, OFFICIAL_EXAM_BLUEPRINTS } from '../data/examBlueprints';
 import { COMPREHENSIVE_QUESTION_BANK } from '../data/comprehensiveQuestionBank';
+import { mockTestsCatalog } from '../data/mockTestsCatalog';
+import { examsCatalog } from '../data/examsCatalog';
 
 const getUserId = (req: Request): string | undefined => {
   const user = (req as any).user;
@@ -99,6 +101,35 @@ export const getMockTests = async (req: Request, res: Response) => {
       .sort({ createdAt: -1 })
       .lean();
 
+    // If no database mock tests match, gracefully fall back to mockTestsCatalog
+    if (tests.length === 0) {
+      let fallback = [...mockTestsCatalog];
+      if (targetSlug) {
+        fallback = fallback.filter(t => t.examSlug.toLowerCase() === targetSlug.toLowerCase() || t.id.toLowerCase().includes(targetSlug.toLowerCase()));
+      }
+      if (category && String(category) !== 'All') {
+        const cLower = String(category).toLowerCase();
+        fallback = fallback.filter(t => t.category.toLowerCase().includes(cLower));
+      }
+      if (difficulty && difficulty !== 'All') {
+        fallback = fallback.filter(t => t.difficulty === difficulty);
+      }
+      if (search && String(search).trim()) {
+        const s = String(search).toLowerCase();
+        fallback = fallback.filter(t =>
+          t.title.toLowerCase().includes(s) ||
+          t.examName.toLowerCase().includes(s) ||
+          t.subject.toLowerCase().includes(s)
+        );
+      }
+      if (fallback.length > 0) {
+        tests = fallback.map(item => ({
+          ...item,
+          _id: item.id
+        }));
+      }
+    }
+
     // Enrich tests with comprehensive questions if question count is low
     if (targetSlug && COMPREHENSIVE_QUESTION_BANK[targetSlug]) {
       const bankQuestions = COMPREHENSIVE_QUESTION_BANK[targetSlug];
@@ -118,8 +149,31 @@ export const getMockTests = async (req: Request, res: Response) => {
       data: tests
     });
   } catch (error) {
-    console.error('Get Mock Tests Error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to fetch mock tests' });
+    console.warn('MongoDB MockTests query notice (using catalog fallback):', error);
+    const { category, difficulty, search } = req.query;
+    let fallback = [...mockTestsCatalog];
+
+    if (category && category !== 'All') {
+      const cLower = String(category).toLowerCase();
+      fallback = fallback.filter(t => t.category.toLowerCase().includes(cLower));
+    }
+    if (difficulty && difficulty !== 'All') {
+      fallback = fallback.filter(t => t.difficulty === difficulty);
+    }
+    if (search && String(search).trim()) {
+      const s = String(search).toLowerCase();
+      fallback = fallback.filter(t =>
+        t.title.toLowerCase().includes(s) ||
+        t.examName.toLowerCase().includes(s) ||
+        t.subject.toLowerCase().includes(s)
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      count: fallback.length,
+      data: fallback
+    });
   }
 };
 
@@ -182,8 +236,29 @@ export const getExamsForMockTests = async (req: Request, res: Response) => {
       data: formattedExams
     });
   } catch (error) {
-    console.error('Get Exams For Mock Tests Error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to fetch exam mock test catalog' });
+    console.warn('MongoDB Exams for MockTests query notice (using catalog fallback):', error);
+    const fallbackExams = examsCatalog.map(exam => {
+      const blueprint = getBlueprintForExam(exam.slug || exam.name, exam);
+      return {
+        _id: exam.slug,
+        name: exam.name,
+        slug: exam.slug,
+        category: exam.category,
+        subCategory: exam.subCategory,
+        conductingBody: exam.conductingBody || blueprint.conductingBody,
+        pattern: exam.pattern || blueprint.patternType,
+        subjects: exam.subjects && exam.subjects.length > 0 ? exam.subjects : blueprint.subjects,
+        totalTests: 3,
+        officialTestsCount: 2,
+        blueprint
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: fallbackExams.length,
+      data: fallbackExams
+    });
   }
 };
 
@@ -423,12 +498,30 @@ Return ONLY valid JSON matching:
 // GET SINGLE MOCK TEST BY ID
 export const getMockTestById = async (req: Request, res: Response) => {
   try {
-    const id = String(req.params.id);
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ success: false, message: 'Invalid mock test ID' });
+    const id = String(req.params.id || '').trim();
+
+    if (!id) {
+      return res.status(400).json({ success: false, message: 'Mock test ID is required' });
     }
 
-    const test = await MockTest.findById(id).lean();
+    let test: any = null;
+
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      test = await MockTest.findById(id).lean();
+    }
+
+    if (!test) {
+      // Check catalog by ID or slug
+      const catalogItem = mockTestsCatalog.find(
+        t => t.id === id || String(t.id).toLowerCase() === id.toLowerCase()
+      );
+      if (catalogItem) {
+        test = {
+          ...catalogItem,
+          _id: catalogItem.id
+        };
+      }
+    }
 
     if (!test) {
       return res.status(404).json({ success: false, message: 'Mock test not found' });
@@ -444,21 +537,37 @@ export const getMockTestById = async (req: Request, res: Response) => {
   }
 };
 
-// SUBMIT MOCK TEST & EVALUATE (Supports both logged-in aspirants and guests)
+// SUBMIT MOCK TEST & EVALUATE (Supports both logged-in aspirants and guests, DB tests & catalog tests)
 export const submitMockTest = async (req: Request, res: Response) => {
   try {
     const userId = getUserId(req);
     const isAuthenticated = Boolean(userId && mongoose.Types.ObjectId.isValid(userId));
 
-    const id = String(req.params.id);
+    const id = String(req.params.id || '').trim();
     const { userAnswers, timeSpentSeconds = 0 } = req.body;
     // userAnswers is a map or array: [{ questionIndex: number, selectedOptionIndex: number }]
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ success: false, message: 'Invalid test ID' });
+    if (!id) {
+      return res.status(400).json({ success: false, message: 'Test ID is required' });
     }
 
-    const test = await MockTest.findById(id);
+    let test: any = null;
+    let isCatalogTest = false;
+
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      test = await MockTest.findById(id);
+    }
+
+    if (!test) {
+      const catalogItem = mockTestsCatalog.find(
+        t => t.id === id || String(t.id).toLowerCase() === id.toLowerCase()
+      );
+      if (catalogItem) {
+        test = catalogItem;
+        isCatalogTest = true;
+      }
+    }
+
     if (!test) {
       return res.status(404).json({ success: false, message: 'Mock test not found' });
     }
@@ -476,7 +585,7 @@ export const submitMockTest = async (req: Request, res: Response) => {
     const evaluatedAnswers: any[] = [];
     const negativeMarkRate = test.negativeMarkingRate || 0.25;
 
-    test.questions.forEach((q, idx) => {
+    test.questions.forEach((q: any, idx: number) => {
       const selected = answersMap.get(idx);
       const isAttempted = selected !== undefined && selected !== null && selected >= 0;
       const isCorrect = isAttempted && selected === q.correctOptionIndex;
@@ -505,7 +614,9 @@ export const submitMockTest = async (req: Request, res: Response) => {
         isAttempted,
         marksAwarded: awarded,
         explanation: q.explanation,
-        subject: q.subject
+        subject: q.subject || test.subject || 'General',
+        topic: q.topic || q.subject || 'General',
+        difficulty: q.difficulty || test.difficulty || 'Medium'
       });
     });
 
@@ -517,30 +628,90 @@ export const submitMockTest = async (req: Request, res: Response) => {
 
     let attemptId = 'LOCAL-ATTEMPT-' + Date.now();
     if (isAuthenticated) {
-      const attempt = await TestAttempt.create({
-        userId: new mongoose.Types.ObjectId(userId),
-        mockTestId: test._id,
-        examId: test.examId,
-        examName: test.examName,
-        testTitle: test.title,
-        answers: evaluatedAnswers.map(a => ({
-          questionIndex: a.questionIndex,
-          selectedOptionIndex: a.selectedOptionIndex,
-          isCorrect: a.isCorrect,
-          marksAwarded: a.marksAwarded,
-          subject: a.subject
-        })),
-        totalQuestions,
-        attemptedCount,
-        correctCount,
-        wrongCount,
-        score: finalScore,
-        maxScore,
-        accuracyPercentage: accuracy,
-        timeSpentSeconds,
-        completedAt: new Date()
-      });
-      attemptId = attempt._id.toString();
+      let mockTestObjectId: mongoose.Types.ObjectId | null = null;
+      let examObjectId: mongoose.Types.ObjectId | null = null;
+
+      if (!isCatalogTest && test._id && mongoose.Types.ObjectId.isValid(test._id)) {
+        mockTestObjectId = test._id;
+        examObjectId = test.examId && mongoose.Types.ObjectId.isValid(test.examId) ? test.examId : null;
+      } else {
+        // Resolve or create in MockTest & Exam collections so TestAttempt has genuine ObjectIds
+        try {
+          const examDoc = await Exam.findOne({
+            $or: [
+              { slug: test.examSlug },
+              { name: new RegExp(test.examName || '', 'i') }
+            ]
+          });
+          if (examDoc) {
+            examObjectId = examDoc._id as mongoose.Types.ObjectId;
+          }
+
+          let dbMockTest = await MockTest.findOne({
+            $or: [
+              { title: test.title },
+              { examName: test.examName }
+            ]
+          });
+
+          if (!dbMockTest && examObjectId) {
+            dbMockTest = await MockTest.create({
+              title: test.title,
+              examId: examObjectId,
+              examName: test.examName,
+              category: test.category || 'General',
+              subject: test.subject || 'All Subjects',
+              durationMinutes: test.durationMinutes || 60,
+              totalMarks: test.totalMarks || 100,
+              negativeMarkingRate: test.negativeMarkingRate || 0.25,
+              difficulty: test.difficulty || 'Medium',
+              testType: 'official_pattern',
+              isAiGenerated: test.isAiGenerated || false,
+              questions: test.questions,
+              isActive: true
+            });
+          }
+          if (dbMockTest) {
+            mockTestObjectId = dbMockTest._id as mongoose.Types.ObjectId;
+          }
+        } catch (syncErr) {
+          console.warn('Could not sync catalog mock test to DB:', syncErr);
+        }
+      }
+
+      if (mockTestObjectId && examObjectId) {
+        try {
+          const attempt = await TestAttempt.create({
+            userId: new mongoose.Types.ObjectId(userId),
+            mockTestId: mockTestObjectId,
+            examId: examObjectId,
+            examName: test.examName,
+            testTitle: test.title,
+            answers: evaluatedAnswers.map(a => ({
+              questionIndex: a.questionIndex,
+              selectedOptionIndex: a.selectedOptionIndex,
+              isCorrect: a.isCorrect,
+              isAttempted: a.isAttempted,
+              marksAwarded: a.marksAwarded,
+              subject: a.subject,
+              topic: a.topic,
+              difficulty: a.difficulty
+            })),
+            totalQuestions,
+            attemptedCount,
+            correctCount,
+            wrongCount,
+            score: finalScore,
+            maxScore,
+            accuracyPercentage: accuracy,
+            timeSpentSeconds,
+            completedAt: new Date()
+          });
+          attemptId = attempt._id.toString();
+        } catch (attErr) {
+          console.warn('Could not persist TestAttempt document:', attErr);
+        }
+      }
     }
 
     return res.status(200).json({

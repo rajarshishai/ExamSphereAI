@@ -1,5 +1,4 @@
-
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './src/component/navbar/navbar';
@@ -14,6 +13,16 @@ import { ToastService } from './core/services/toast.service';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
+export class App implements OnInit {
   toastService = inject(ToastService);
+
+  ngOnInit(): void {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('examsphere_theme');
+    }
+  }
 }

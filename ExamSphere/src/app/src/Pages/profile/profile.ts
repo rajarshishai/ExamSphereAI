@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { ProfileService, FullUserProfile } from '../../../core/services/profile.service';
 import { AuthService } from '../../../core/services/auth.service/auth.service';
-import { ThemeService } from '../../../core/services/theme.service';
 
 type ProfileTab = 'personal' | 'academic' | 'exams' | 'security' | 'learning' | 'account';
 
@@ -18,7 +17,6 @@ type ProfileTab = 'personal' | 'academic' | 'exams' | 'security' | 'learning' | 
 export class Profile implements OnInit {
   private profileService = inject(ProfileService);
   private authService = inject(AuthService);
-  private themeService = inject(ThemeService);
   private route = inject(ActivatedRoute);
 
   activeTab: ProfileTab = 'personal';
@@ -222,9 +220,7 @@ export class Profile implements OnInit {
 
   // Learning Preferences handlers
   saveLearning(): void {
-    if (this.learningForm.theme) {
-      this.themeService.setTheme(this.learningForm.theme as any);
-    }
+    this.learningForm.theme = 'light';
     this.profileService.updateLearningPreferences(this.learningForm).subscribe({
       next: () => {
         this.isEditingLearning = false;

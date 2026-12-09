@@ -98,8 +98,18 @@
       }
 
       @if (conversations().length === 0) {
-        <div class="py-10 text-center px-4">
-          <p class="text-xs text-slate-400">No saved sessions yet. Start asking doubts to save your preparation history!</p>
+        <div class="py-8 text-center px-4 space-y-3">
+          <p class="text-xs text-slate-400">No saved sessions yet. Start asking doubts to explore topics!</p>
+          @if (!isLoggedIn) {
+            <div class="p-3 rounded-2xl bg-blue-50/80 border border-blue-100 text-center space-y-1.5">
+              <span class="text-base">🔒</span>
+              <p class="text-xs font-bold text-blue-900">Sign in to save chat sessions</p>
+              <p class="text-[10px] text-blue-700 leading-tight">Keep your question history synchronized across all your devices.</p>
+              <a routerLink="/auth" class="mt-2 inline-block px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 shadow-2xs transition">
+                Login / Register →
+              </a>
+            </div>
+          }
         </div>
       }
     </div>

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface FeedbackItem {
   _id?: string;
@@ -44,7 +45,7 @@ export interface FeedbackApiResponse<T> {
 @Injectable({ providedIn: 'root' })
 export class FeedbackService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/feedback';
+  private readonly apiUrl = `${environment.apiUrl}/feedback`;
 
   getLatestFeedback(limit = 3): Observable<FeedbackItem[]> {
     const params = new HttpParams().set('limit', limit.toString());

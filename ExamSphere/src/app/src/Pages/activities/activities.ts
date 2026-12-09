@@ -11,8 +11,11 @@ import {
   AchievementBadge
 } from '../../../core/services/activity.service';
 import { ProfileService } from '../../../core/services/profile.service';
+import { SocialImpactService } from '../../../core/services/social-impact.service';
+import { AuthService } from '../../../core/services/auth.service/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
-type ActivityTab = 'timeline' | 'mock-tests' | 'study' | 'ai' | 'saved' | 'achievements' | 'progress';
+type ActivityTab = 'timeline' | 'mock-tests' | 'study' | 'ai' | 'saved' | 'achievements' | 'social';
 
 @Component({
   selector: 'app-activities',
@@ -24,6 +27,9 @@ type ActivityTab = 'timeline' | 'mock-tests' | 'study' | 'ai' | 'saved' | 'achie
 export class Activities implements OnInit {
   private activityService = inject(ActivityService);
   private profileService = inject(ProfileService);
+  public socialService = inject(SocialImpactService);
+  private authService = inject(AuthService);
+  private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -92,8 +98,12 @@ export class Activities implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
+      if (params['tab'] === 'progress') {
+        this.router.navigate(['/performance']);
+        return;
+      }
       const tabParam = params['tab'] as ActivityTab;
-      if (tabParam && ['timeline', 'mock-tests', 'study', 'ai', 'saved', 'achievements', 'progress'].includes(tabParam)) {
+      if (tabParam && ['timeline', 'mock-tests', 'study', 'ai', 'saved', 'achievements', 'social'].includes(tabParam)) {
         this.activeTab = tabParam;
       }
     });
@@ -108,6 +118,27 @@ export class Activities implements OnInit {
     this.activityService.fetchAiHistory().subscribe();
     this.activityService.fetchSavedExams().subscribe();
     this.activityService.fetchAchievements().subscribe();
+    this.socialService.loadOverview().subscribe();
+  }
+
+  downloadSocialCertificate(): void {
+    const participations = this.socialService.myParticipations();
+    if (participations.length === 0) {
+      this.toastService.info('Join a social impact drive first to unlock your certificate.');
+      return;
+    }
+    const studentName =
+      this.profileService.profile()?.personal?.fullName ||
+      this.authService.getUser()?.name ||
+      participations[0]?.studentName ||
+      'ExamSphere Student';
+    this.socialService.downloadCertificateFile({
+      studentName,
+      participations,
+      totalWeeklyHours: this.socialService.totalMyWeeklyHours(),
+      isFellow: this.socialService.isFellow()
+    });
+    this.toastService.success('Social Impact Certificate downloaded!');
   }
 
   get activities(): ActivityItem[] {
@@ -160,6 +191,7 @@ export class Activities implements OnInit {
       case 'ai_question': return '💡';
       case 'saved_exam': return '🔖';
       case 'achievement': return '🏆';
+      case 'social_impact': return '🌱';
       default: return '⚡';
     }
   }
@@ -171,6 +203,7 @@ export class Activities implements OnInit {
       case 'ai_question': return 'bg-amber-100 text-amber-700';
       case 'saved_exam': return 'bg-indigo-100 text-indigo-700';
       case 'achievement': return 'bg-emerald-100 text-emerald-700';
+      case 'social_impact': return 'bg-emerald-100 text-emerald-800';
       default: return 'bg-slate-100 text-slate-700';
     }
   }

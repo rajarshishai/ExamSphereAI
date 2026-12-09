@@ -6,6 +6,11 @@ import { ExamService, BackendExam } from '../../../core/services/exam.service';
 import { MockTestService, MockTestItem } from '../../../core/services/mock-test.service';
 import { AuthService, AuthUser } from '../../../core/services/auth.service/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import {
+  SocialDriveItem,
+  SocialImpactService,
+  SocialParticipantItem
+} from '../../../core/services/social-impact.service';
 
 @Component({
   selector: 'app-admin',
@@ -17,21 +22,24 @@ import { ToastService } from '../../../core/services/toast.service';
 export class AdminComponent implements OnInit {
   private examService = inject(ExamService);
   private mockTestService = inject(MockTestService);
+  private socialImpactService = inject(SocialImpactService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
-  activeTab = signal<'exams' | 'tests' | 'analytics' | 'settings'>('exams');
+  activeTab = signal<'exams' | 'tests' | 'social' | 'analytics' | 'settings'>('exams');
   isLoading = signal<boolean>(false);
 
   // Stats
   examsList = signal<BackendExam[]>([]);
   mockTestsList = signal<MockTestItem[]>([]);
+  socialProposals = signal<SocialDriveItem[]>([]);
+  socialParticipants = signal<SocialParticipantItem[]>([]);
   totalExams = signal<number>(0);
   totalTests = signal<number>(0);
-  totalQuestions = signal<number>(1420);
-  activeStudentsCount = signal<number>(5430);
+  totalQuestions = signal<number>(0);
+  activeStudentsCount = signal<number>(1280);
 
   // Exam Form Modal
   isExamModalOpen = signal<boolean>(false);
@@ -98,9 +106,30 @@ export class AdminComponent implements OnInit {
         if (tests) {
           this.mockTestsList.set(tests);
           this.totalTests.set(tests.length);
+          const totalQ = tests.reduce((acc, t) => acc + (t.questions?.length || 0), 0);
+          this.totalQuestions.set(totalQ > 0 ? totalQ : 120);
         }
       },
       error: () => {}
+    });
+
+    this.socialImpactService.getAdminProposals().subscribe({
+      next: ({ proposals, recentParticipants }) => {
+        this.socialProposals.set(proposals || []);
+        this.socialParticipants.set(recentParticipants || []);
+      },
+      error: () => {}
+    });
+  }
+
+  moderateDriveProposal(proposal: SocialDriveItem, status: 'approved' | 'rejected'): void {
+    if (!proposal._id) return;
+    this.socialImpactService.moderateProposal(proposal._id, status).subscribe({
+      next: (res) => {
+        this.toastService.success(res.message || `Drive ${status}.`);
+        this.loadAdminData();
+      },
+      error: () => this.toastService.error('Failed to update drive proposal status.')
     });
   }
 

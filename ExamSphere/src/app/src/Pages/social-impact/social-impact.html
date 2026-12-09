@@ -1,0 +1,1177 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-[#315FEA] selection:text-white pb-24">
+
+  <!-- ===================================================================== -->
+  <!-- PREMIUM LIGHT-THEME EDITORIAL HERO BANNER                             -->
+  <!-- ===================================================================== -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-white via-blue-50/70 to-emerald-50/50 border-b border-slate-200/80 pt-10 pb-20 lg:pt-14 lg:pb-24">
+    <div class="absolute inset-0 opacity-[0.45] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+    <div class="absolute -top-28 -left-24 w-96 h-96 bg-blue-200/35 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-28 right-0 w-[440px] h-[440px] bg-emerald-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- LEFT: Value Proposition & Quick Actions -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-blue-200/80 shadow-xs text-xs font-extrabold uppercase tracking-wider text-[#172F61]">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>ExamSphere Community & Extracurricular Wing</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-black text-[#172F61] tracking-tight leading-[1.12]">
+            Learn Beyond Exams.
+            <span class="block mt-1 bg-gradient-to-r from-[#315FEA] via-indigo-600 to-emerald-600 bg-clip-text text-transparent">
+              Uplift Our Society.
+            </span>
+          </h1>
+
+          <p class="text-slate-600 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
+            Channel your academic discipline into meaningful social change. Join structured, student-led drives across
+            <strong class="text-[#172F61]">Education & Digital Literacy</strong>,
+            <strong class="text-rose-700">Health & Mental Well-being</strong>, and
+            <strong class="text-emerald-700">Environment & Sustainability</strong>.
+          </p>
+
+          <!-- 3-Pillar Quick Jump Chips -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              (click)="setFilter('education'); scrollToSection('initiatives-explorer')"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-xs font-bold text-[#172F61] border border-blue-200/90 shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full bg-[#315FEA]"></span>
+              <span>01. Education & Digital Literacy</span>
+            </button>
+            <button
+              type="button"
+              (click)="setFilter('wellness'); scrollToSection('initiatives-explorer')"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-xs font-bold text-rose-800 border border-rose-200/90 shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span>02. Health & Mental Well-being</span>
+            </button>
+            <button
+              type="button"
+              (click)="setFilter('environment'); scrollToSection('initiatives-explorer')"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-xs font-bold text-emerald-800 border border-emerald-200/90 shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>03. Environment & Sustainability</span>
+            </button>
+          </div>
+
+          <!-- Primary CTA Row -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              (click)="scrollToSection('initiatives-explorer')"
+              class="px-6 py-3.5 rounded-2xl bg-[#172F61] hover:bg-[#315FEA] text-white font-bold text-sm shadow-lg shadow-blue-950/15 transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore {{ initiatives().length }} Impact Drives</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              (click)="openProposeModal()"
+              class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer flex items-center gap-1.5"
+            >
+              <span>+ Propose a Drive</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="scrollToSection('student-participants')"
+              class="px-4 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-[#172F61] font-bold text-sm border border-slate-200 shadow-xs transition cursor-pointer flex items-center gap-2"
+            >
+              <span>Student Activity</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-black bg-blue-100 text-[#315FEA]">
+                {{ participants().length }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Premium Layered Visual Banner Showcase -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-3xl bg-white p-3 shadow-2xl shadow-blue-950/10 border border-slate-200/90">
+            <div class="relative h-72 sm:h-96 rounded-2xl overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1200&q=85"
+                alt="Students collaborating on community education and social impact initiatives"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#172F61]/85 via-[#172F61]/20 to-transparent"></div>
+
+              <!-- Top Right Live Pill -->
+              <div class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-white text-[11px] font-black text-[#172F61] shadow-md flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>{{ totalVolunteersDisplay() }} Active Changemakers</span>
+              </div>
+
+              <!-- Bottom Banner Overlay Caption -->
+              <div class="absolute bottom-4 left-4 right-4 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-white/20 backdrop-blur-md text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+                    3 Verified Impact Pillars
+                  </span>
+                  <h2 class="text-lg sm:text-xl font-black leading-snug">
+                    Consistent Weekend Action & Measurable Community Growth
+                  </h2>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Light-Theme Highlight Cards -->
+            <div class="hidden sm:flex banner-float-card absolute -top-5 -left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-slate-200/90 items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#315FEA] flex items-center justify-center text-lg font-bold">
+                📚
+              </div>
+              <div>
+                <div class="text-xs font-black text-[#172F61]">4,800+ Books</div>
+                <div class="text-[10px] font-semibold text-slate-500">Shared to Rural Libraries</div>
+              </div>
+            </div>
+
+            <div class="hidden sm:flex banner-float-card-delayed absolute -bottom-5 -right-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-slate-200/90 items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">
+                🌱
+              </div>
+              <div>
+                <div class="text-xs font-black text-[#172F61]">89% Tree Survival</div>
+                <div class="text-[10px] font-semibold text-slate-500">12-Month Geo-Tracked Care</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING IMPACT METRICS STRIP                                         -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-lg shadow-slate-200/40 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#315FEA] border border-blue-100 flex items-center justify-center text-2xl shrink-0">
+          🎓
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-black text-[#172F61]">1,420+</div>
+          <div class="text-xs font-semibold text-slate-500">Students Mentored</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-lg shadow-slate-200/40 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center text-2xl shrink-0">
+          ❤️
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-black text-[#172F61]">680+</div>
+          <div class="text-xs font-semibold text-slate-500">Wellness Peer Check-ins</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-lg shadow-slate-200/40 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-2xl shrink-0">
+          🌳
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-black text-[#172F61]">2,640+</div>
+          <div class="text-xs font-semibold text-slate-500">Adopted Trees Thriving</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-lg shadow-slate-200/40 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center text-2xl shrink-0">
+          🏅
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-black text-[#172F61]">{{ totalPledgedHours() }} hrs</div>
+          <div class="text-xs font-semibold text-slate-500">Your Weekly Pledge</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- THREE CORE PILLARS BANNER OVERVIEW                                    -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#315FEA] bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-2">
+          Core Extracurricular Framework
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#172F61]">
+          Three Pillars Built for Real Community Impact
+        </h2>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+        Select a pillar below to explore step-by-step blueprints, partner ideas, and volunteer commitments.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      @for (pillar of pillars; track pillar.id) {
+        <div
+          (click)="setFilter(pillar.id); scrollToSection('initiatives-explorer')"
+          class="group bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col"
+        >
+          <div class="relative h-44 overflow-hidden">
+            <img
+              [src]="pillar.bannerImage"
+              [alt]="pillar.title"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent"></div>
+            <span
+              class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-[11px] font-black shadow-sm"
+              [ngClass]="pillar.pillClass"
+            >
+              Pillar {{ pillar.number }}
+            </span>
+            <h3 class="absolute bottom-3.5 left-4 right-4 text-lg font-extrabold text-white leading-snug">
+              {{ pillar.title }}
+            </h3>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {{ pillar.subtitle }}
+            </p>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-extrabold" [ngClass]="pillar.accentText">
+                Filter Initiatives →
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border" [ngClass]="pillar.accentBg + ' ' + pillar.accentText + ' ' + pillar.accentBorder">
+                {{ pillar.id === 'education' ? '4+ Programs' : '3+ Programs' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE INITIATIVES EXPLORER                                      -->
+  <!-- ===================================================================== -->
+  <section id="initiatives-explorer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+
+    <!-- Filter & Search Bar -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-5 mb-8 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+        <!-- Category Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            type="button"
+            (click)="setFilter('all')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer"
+            [ngClass]="activePillarFilter() === 'all' ? 'bg-[#172F61] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70'"
+          >
+            All Initiatives ({{ initiatives().length }})
+          </button>
+          <button
+            type="button"
+            (click)="setFilter('education')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer"
+            [ngClass]="activePillarFilter() === 'education' ? 'bg-[#315FEA] text-white shadow-sm' : 'bg-blue-50 text-[#315FEA] hover:bg-blue-100'"
+          >
+            01. Education & Digital Literacy
+          </button>
+          <button
+            type="button"
+            (click)="setFilter('wellness')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer"
+            [ngClass]="activePillarFilter() === 'wellness' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'"
+          >
+            02. Health & Mental Well-being
+          </button>
+          <button
+            type="button"
+            (click)="setFilter('environment')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer"
+            [ngClass]="activePillarFilter() === 'environment' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
+          >
+            03. Environment & Sustainability
+          </button>
+          <button
+            type="button"
+            (click)="setFilter('joined')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5"
+            [ngClass]="activePillarFilter() === 'joined' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'"
+          >
+            <span>★ My Joined</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black"
+                  [ngClass]="activePillarFilter() === 'joined' ? 'bg-white/25 text-white' : 'bg-amber-200 text-amber-950'">
+              {{ joinedSlugs().length }}
+            </span>
+          </button>
+        </div>
+
+        <!-- Search Input & Propose Drive CTA -->
+        <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <div class="relative flex-1 lg:w-64">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
+              🔍
+            </span>
+            <input
+              type="text"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+              placeholder="Search drives, cities, skills..."
+              class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+            @if (searchQuery()) {
+              <button
+                type="button"
+                (click)="searchQuery.set('')"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="openProposeModal()"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold whitespace-nowrap transition cursor-pointer"
+          >
+            + Propose
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Initiatives Grid -->
+    @if (filteredInitiatives().length === 0) {
+      <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-xs space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-[#315FEA] flex items-center justify-center text-2xl">
+          🤝
+        </div>
+        <h3 class="text-lg font-extrabold text-[#172F61]">
+          {{ activePillarFilter() === 'joined' ? 'No Joined Initiatives Yet' : 'No Matching Initiatives Found' }}
+        </h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          {{ activePillarFilter() === 'joined'
+            ? 'Browse our 3 society-first pillars and click "Join Drive" on any program to track your social impact.'
+            : 'Try clearing your search filter to view all community initiatives.' }}
+        </p>
+        <button
+          type="button"
+          (click)="setFilter('all'); searchQuery.set('')"
+          class="px-5 py-2.5 rounded-xl bg-[#172F61] hover:bg-[#315FEA] text-white text-xs font-bold transition cursor-pointer"
+        >
+          View All Initiatives
+        </button>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (item of filteredInitiatives(); track item.slug) {
+          <article
+            class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
+            [ngClass]="getPillarAccent(item.pillar).border"
+          >
+            <div>
+              <!-- Card Image Header -->
+              <div class="relative h-48 overflow-hidden">
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.imageAlt"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent"></div>
+
+                <!-- Top Badges -->
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span
+                    class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/95 backdrop-blur-sm border shadow-xs"
+                    [ngClass]="getPillarAccent(item.pillar).badge"
+                  >
+                    {{ item.badge }}
+                  </span>
+
+                  @if (isJoined(item.slug)) {
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-600 text-white shadow-xs">
+                      ✓ Joined
+                    </span>
+                  }
+                </div>
+
+                <!-- Bottom Impact Metric on Image -->
+                <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-md border border-white/25">
+                    {{ item.impactMetric }}
+                  </span>
+                  <span class="text-[11px] bg-slate-900/55 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                    👥 {{ item.volunteersCount }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-6 space-y-3.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span class="truncate">{{ item.pillarLabel }}</span>
+                  @if (item.city) {
+                    <span class="text-[10px] text-slate-500 normal-case font-semibold shrink-0">{{ item.city }}</span>
+                  }
+                </div>
+
+                <h3 class="text-lg font-extrabold text-[#172F61] leading-snug group-hover:text-[#315FEA] transition-colors">
+                  {{ item.title }}
+                </h3>
+
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  {{ item.description }}
+                </p>
+
+                <!-- Commitment & Format Pills -->
+                <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                    ⏱️ {{ item.commitment }}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                    📍 {{ item.format }}
+                  </span>
+                </div>
+
+                <!-- Skills Gained -->
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  @for (skill of item.skillsGained; track skill) {
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                      {{ skill }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center gap-2.5">
+              <button
+                type="button"
+                (click)="openBlueprintModal(item)"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-[#172F61] font-bold text-xs transition cursor-pointer"
+              >
+                View Action Plan
+              </button>
+              <button
+                type="button"
+                (click)="toggleJoin(item, $event)"
+                class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs shadow-xs transition cursor-pointer"
+                [ngClass]="isJoined(item.slug)
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                  : getPillarAccent(item.pillar).button"
+              >
+                {{ isJoined(item.slug) ? '✓ Participating' : 'Join Drive' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE STUDENT ACTIVITY: STUDENTS PARTICIPATING IN SOCIAL WORK          -->
+  <!-- ===================================================================== -->
+  <section id="student-participants" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Student Community Activity
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#172F61]">
+            Students Participating in Social Work
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            See fellow learners actively volunteering, mentoring, and driving sustainability initiatives across campuses and neighborhoods.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            (click)="setActivityFilter('all')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            [ngClass]="activityPillarFilter() === 'all' ? 'bg-[#172F61] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'"
+          >
+            All ({{ participants().length }})
+          </button>
+          <button
+            type="button"
+            (click)="setActivityFilter('education')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            [ngClass]="activityPillarFilter() === 'education' ? 'bg-[#315FEA] text-white' : 'bg-blue-50 text-[#315FEA] hover:bg-blue-100'"
+          >
+            Education
+          </button>
+          <button
+            type="button"
+            (click)="setActivityFilter('wellness')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            [ngClass]="activityPillarFilter() === 'wellness' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'"
+          >
+            Health & Care
+          </button>
+          <button
+            type="button"
+            (click)="setActivityFilter('environment')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            [ngClass]="activityPillarFilter() === 'environment' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
+          >
+            Environment
+          </button>
+        </div>
+      </div>
+
+      @if (filteredParticipants().length === 0) {
+        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
+          No student participations recorded in this pillar yet. Join a drive above to be the first!
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (student of filteredParticipants(); track student.certificateId + student.driveSlug) {
+            <div class="p-4 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-blue-200 hover:shadow-md transition-all flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div
+                  class="w-11 h-11 rounded-xl bg-gradient-to-br text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs"
+                  [ngClass]="getPillarAccent(student.pillar).avatarBg"
+                >
+                  {{ getInitials(student.studentName) }}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-extrabold text-[#172F61] truncate">{{ student.studentName }}</h4>
+                    <span class="text-[10px] font-semibold text-slate-400 shrink-0">
+                      {{ formatRelativeDate(student.joinedAt) }}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">📍 {{ student.city }}</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-white border border-slate-200/70 space-y-1.5">
+                <div class="text-xs font-bold text-slate-900 line-clamp-1">
+                  {{ student.driveTitle }}
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full font-bold border" [ngClass]="getPillarAccent(student.pillar).badge">
+                    {{ student.role }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-black border border-emerald-200">
+                    ⏱️ {{ student.weeklyHours }} hrs/wk
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                <span>ID: {{ student.certificateId }}</span>
+                <span class="font-sans font-bold text-emerald-600 uppercase">
+                  {{ student.status === 'pledged' ? '✓ Pledged' : '✓ Active' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Bottom Callout Inside Activity Section -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50/50 to-emerald-50/70 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-slate-700">
+          <strong class="text-[#172F61]">Want to lead a drive in your own school, college, or neighborhood?</strong>
+          <span class="block sm:inline sm:ml-1 text-slate-600">Submit your initiative proposal for admin verification and invite student volunteers.</span>
+        </div>
+        <button
+          type="button"
+          (click)="openProposeModal()"
+          class="shrink-0 px-4 py-2 rounded-xl bg-[#172F61] hover:bg-[#315FEA] text-white text-xs font-bold transition cursor-pointer"
+        >
+          Propose a New Drive →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PERSONAL SOCIAL IMPACT PASSPORT & CERTIFICATE CARD                    -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+    <div class="bg-gradient-to-br from-white via-blue-50/60 to-emerald-50/60 rounded-3xl border border-slate-200/90 shadow-lg shadow-blue-950/5 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+      <div class="lg:col-span-7 space-y-4">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white border border-blue-200 text-[#315FEA]">
+          ✨ Student Impact Passport & Certificate
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#172F61]">
+          Consistency Creates Real Change—and Verifiable Recognition
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Just 2 hours every weekend builds measurable community trust and leadership experience. Join any initiative to unlock your
+          <strong class="text-[#172F61]">Downloadable Social Impact Certificate</strong>, or join 2+ drives (4+ hrs/week) to earn the
+          <strong class="text-emerald-700">Social Impact Fellow</strong> distinction.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+            <div class="text-xs font-black text-[#172F61]">1. Consistency First</div>
+            <div class="text-[11px] text-slate-500 mt-1">Weekly 2-hour commitments beat one-day annual events.</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+            <div class="text-xs font-black text-[#172F61]">2. Local Partnerships</div>
+            <div class="text-[11px] text-slate-500 mt-1">Collaborate with schools, RWAs, Red Cross, or NSS units.</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+            <div class="text-xs font-black text-[#172F61]">3. Verified Certificate</div>
+            <div class="text-[11px] text-slate-500 mt-1">Download or print your verified impact record anytime.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Progress & Certificate Trigger Card -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-md space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Impact Progress</div>
+            <div class="text-lg font-black text-[#172F61]">
+              {{ isFellow() ? 'Social Impact Fellow 🏅' : 'Active Community Contributor' }}
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#315FEA] flex items-center justify-center text-xl font-black border border-blue-100">
+            {{ myParticipations().length }}
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+            <span>Drives Joined ({{ myParticipations().length }}/2 for Fellow)</span>
+            <span class="text-[#315FEA]">{{ myParticipations().length >= 2 ? '100%' : (myParticipations().length * 50) + '%' }}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              class="h-full rounded-full bg-gradient-to-r from-[#315FEA] to-emerald-500 transition-all duration-500"
+              [style.width.%]="myParticipations().length >= 2 ? 100 : myParticipations().length * 50"
+            ></div>
+          </div>
+        </div>
+
+        <!-- My Pledges List -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            Your Active Initiatives ({{ myParticipations().length }})
+          </div>
+          @if (myParticipations().length === 0) {
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-500">
+              Join any drive or click <strong>"View Action Plan"</strong> to log your role and unlock your downloadable certificate.
+            </div>
+          } @else {
+            <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
+              @for (p of myParticipations(); track p.driveSlug) {
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-[#172F61] truncate">{{ p.driveTitle }}</div>
+                    <div class="text-[11px] text-slate-500 truncate">{{ p.role }} • {{ p.city }}</div>
+                  </div>
+                  <span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-black text-[10px]">
+                    {{ p.weeklyHours }}h/wk
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Certificate Button -->
+        <button
+          type="button"
+          (click)="openCertificateModal()"
+          class="w-full py-3 px-4 rounded-2xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          [ngClass]="myParticipations().length > 0
+            ? 'bg-[#172F61] hover:bg-[#315FEA] text-white'
+            : 'bg-slate-100 text-slate-500 hover:bg-slate-200/70'"
+        >
+          <span>📜</span>
+          <span>{{ myParticipations().length > 0 ? 'View & Download Impact Certificate' : 'Join 1 Drive to Unlock Certificate' }}</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 1: ACTION PLAN & VOLUNTEER PLEDGE MODAL (LIGHT THEME)           -->
+<!-- ===================================================================== -->
+@if (isModalOpen() && selectedInitiative(); as item) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Initiative Action Plan"
+    (click)="closeModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+  >
+    <div (click)="$event.stopPropagation()" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+
+      <!-- Modal Banner Image Header -->
+      <div class="relative h-44 shrink-0">
+        <img [src]="item.imageUrl" [alt]="item.imageAlt" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#172F61]/90 via-[#172F61]/35 to-transparent"></div>
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-700 font-black text-sm shadow-md flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+        <div class="absolute bottom-4 left-6 right-6 text-white">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/25 mb-1.5">
+            {{ item.pillarLabel }}
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black leading-tight">{{ item.title }}</h3>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-6 space-y-6 overflow-y-auto flex-1">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          {{ item.description }}
+        </p>
+
+        <!-- Step-by-Step Execution Blueprint -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="text-xs font-black uppercase tracking-wider text-[#172F61]">
+            Step-by-Step Execution Blueprint
+          </div>
+          <div class="space-y-2.5">
+            @for (step of item.actionSteps; track step; let idx = $index) {
+              <div class="flex items-start gap-3 text-xs text-slate-700">
+                <span class="w-6 h-6 rounded-lg bg-[#315FEA] text-white font-black flex items-center justify-center shrink-0 text-[11px]">
+                  {{ idx + 1 }}
+                </span>
+                <span class="leading-relaxed pt-0.5">{{ step }}</span>
+              </div>
+            }
+          </div>
+          <div class="pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+            <strong class="text-slate-700">Suggested Local Partners:</strong> {{ item.partnerSuggestion }}
+          </div>
+        </div>
+
+        <!-- Register Volunteer Pledge Form -->
+        <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-4">
+          <div>
+            <h4 class="text-sm font-black text-[#172F61]">Commit as a Student Volunteer</h4>
+            <p class="text-[11px] text-slate-500">Log your role and weekly commitment to appear in the Live Student Activity feed and unlock your certificate.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Your Full Name *</label>
+              <input
+                type="text"
+                [(ngModel)]="pledgeForm.name"
+                placeholder="e.g., Aarav Sharma"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">City / Campus</label>
+              <input
+                type="text"
+                [(ngModel)]="pledgeForm.city"
+                placeholder="e.g., Pune / NIT Campus"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Preferred Role</label>
+              <select
+                [(ngModel)]="pledgeForm.role"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+              >
+                <option value="Field Volunteer">Field Volunteer</option>
+                <option value="Weekend Mentor">Weekend Mentor</option>
+                <option value="Drive Coordinator">Drive Coordinator</option>
+                <option value="Content & Tech Support">Content & Tech Support</option>
+                <option value="Resource / Book Donor">Resource / Book Donor</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Weekly Commitment</label>
+              <select
+                [(ngModel)]="pledgeForm.weeklyHours"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+              >
+                <option [ngValue]="1">1 Hour / Week</option>
+                <option [ngValue]="2">2 Hours / Week (Recommended)</option>
+                <option [ngValue]="4">4 Hours / Week</option>
+                <option [ngValue]="6">6+ Hours / Week (Lead)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              type="button"
+              (click)="submitPledge()"
+              class="flex-1 py-3 px-4 rounded-xl bg-[#172F61] hover:bg-[#315FEA] text-white font-bold text-xs shadow-md transition cursor-pointer"
+            >
+              Confirm Volunteer Pledge ✓
+            </button>
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200 transition cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ===================================================================== -->
+<!-- MODAL 2: PROPOSE A LOCAL DRIVE MODAL                                  -->
+<!-- ===================================================================== -->
+@if (isProposeModalOpen()) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Propose a Community Drive"
+    (click)="closeProposeModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+  >
+    <div (click)="$event.stopPropagation()" class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-6 bg-gradient-to-r from-[#172F61] to-[#315FEA] text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-blue-200">Student-Led Initiative</span>
+          <h3 class="text-lg font-black">Propose a New Community Drive</h3>
+        </div>
+        <button
+          type="button"
+          (click)="closeProposeModal()"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Initiative Title *</label>
+            <input
+              type="text"
+              [(ngModel)]="proposeForm.title"
+              placeholder="e.g., Sunday Govt School Science Lab Drive"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Core Pillar *</label>
+            <select
+              [(ngModel)]="proposeForm.pillar"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            >
+              <option value="education">01. Education & Digital Literacy</option>
+              <option value="wellness">02. Health & Mental Well-being</option>
+              <option value="environment">03. Environment & Sustainability</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">City / Campus *</label>
+            <input
+              type="text"
+              [(ngModel)]="proposeForm.city"
+              placeholder="e.g., Jaipur • MNIT Campus"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Commitment</label>
+            <input
+              type="text"
+              [(ngModel)]="proposeForm.commitment"
+              placeholder="e.g., 2 hrs / weekend"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Format</label>
+            <select
+              [(ngModel)]="proposeForm.format"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            >
+              <option value="In-Person / Hybrid">In-Person / Hybrid</option>
+              <option value="Campus & Neighborhood">Campus & Neighborhood</option>
+              <option value="Online / Remote">Online / Remote</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Description & Social Impact Goal *</label>
+            <textarea
+              rows="3"
+              [(ngModel)]="proposeForm.description"
+              placeholder="Describe who this helps, what volunteers will do, and the expected community outcome..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Your Name</label>
+            <input
+              type="text"
+              [(ngModel)]="proposeForm.proposerName"
+              placeholder="Organizer name"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Suggested Local Partner</label>
+            <input
+              type="text"
+              [(ngModel)]="proposeForm.partnerSuggestion"
+              placeholder="e.g., Local NGO / RWA / NSS"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Action Steps (one per line, optional)</label>
+            <textarea
+              rows="3"
+              [(ngModel)]="proposeForm.actionStepsText"
+              placeholder="Step 1: Coordinate with local school&#10;Step 2: Host kickoff session&#10;Step 3: Log student attendance & feedback"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button
+            type="button"
+            [disabled]="isSubmittingProposal()"
+            (click)="submitProposedDrive()"
+            class="flex-1 py-3 px-4 rounded-xl bg-[#172F61] hover:bg-[#315FEA] disabled:opacity-50 text-white font-bold shadow-md transition cursor-pointer"
+          >
+            {{ isSubmittingProposal() ? 'Submitting Proposal...' : 'Submit for Admin Verification ✓' }}
+          </button>
+          <button
+            type="button"
+            (click)="closeProposeModal()"
+            class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===================================================================== -->
+<!-- MODAL 3: DOWNLOADABLE OFFICIAL IMPACT CERTIFICATE MODAL               -->
+<!-- ===================================================================== -->
+@if (isCertificateModalOpen()) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Verified Social Impact Certificate"
+    (click)="closeCertificateModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+  >
+    <div (click)="$event.stopPropagation()" class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-base font-black text-[#172F61]">Verified Social Impact Certificate</h3>
+          <p class="text-[11px] text-slate-500">Print as PDF or download your official participation certificate.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            [(ngModel)]="certificateRecipientName"
+            placeholder="Recipient Name"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-[#172F61] focus:outline-none focus:ring-2 focus:ring-[#315FEA]"
+          />
+          <button
+            type="button"
+            (click)="closeCertificateModal()"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Certificate Visual Preview -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-100">
+        <div class="bg-[#fffefb] border-[5px] border-[#172F61] p-2 shadow-2xl">
+          <div class="border-2 border-[#c49a45] p-2 bg-gradient-to-b from-white via-[#fcfaf3] to-[#f7f3e4]">
+            <div class="relative border border-dashed border-[#d6be85] p-5 sm:p-8 space-y-5 overflow-hidden">
+
+              <!-- Decorative Corner Brackets -->
+              <span class="pointer-events-none absolute top-2.5 left-2.5 w-6 h-6 border-t-[3px] border-l-[3px] border-[#b48a3e]"></span>
+              <span class="pointer-events-none absolute top-2.5 right-2.5 w-6 h-6 border-t-[3px] border-r-[3px] border-[#b48a3e]"></span>
+              <span class="pointer-events-none absolute bottom-2.5 left-2.5 w-6 h-6 border-b-[3px] border-l-[3px] border-[#b48a3e]"></span>
+              <span class="pointer-events-none absolute bottom-2.5 right-2.5 w-6 h-6 border-b-[3px] border-r-[3px] border-[#b48a3e]"></span>
+
+              <!-- Subtle Center Watermark -->
+              <img
+                src="/assets/examsphere-logo-icon.png"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 object-contain opacity-[0.045] rounded-full"
+              />
+
+              <!-- Official Header with ExamSphere Logo -->
+              <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e2dcc9]">
+                <div class="flex items-center gap-3">
+                  <div class="w-14 h-14 rounded-xl bg-[#050A18] border-2 border-[#c49a45] p-1 shadow-md flex items-center justify-center shrink-0">
+                    <img
+                      src="/assets/examsphere-logo-icon.png"
+                      alt="ExamSphere AI Logo"
+                      class="w-full h-full object-contain rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <div class="text-lg sm:text-xl font-black text-[#172F61] tracking-tight">
+                      ExamSphere <span class="text-[#315FEA]">AI</span>
+                    </div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
+                      Social Impact & Community Wing
+                    </div>
+                  </div>
+                </div>
+
+                <span class="px-3.5 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#fef9ec] to-[#f7ebd0] text-[#7c5812] border border-[#c49a45] shadow-2xs">
+                  {{ isFellow() ? 'ExamSphere Social Impact Fellow' : 'ExamSphere Community Volunteer' }}
+                </span>
+              </div>
+
+              <!-- Certificate Title & Recipient -->
+              <div class="relative z-10 text-center space-y-2 py-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#9f792c]">
+                  Official Certificate of Community Service
+                </div>
+                <h4 class="font-serif text-3xl sm:text-4xl font-bold text-[#172F61] tracking-wide">
+                  Certificate of Recognition
+                </h4>
+                <p class="font-serif italic text-xs text-slate-500 pt-1">This certificate is proudly presented to</p>
+                <div class="font-serif inline-block px-8 pb-1.5 border-b-2 border-[#c49a45] text-2xl sm:text-3xl font-bold text-slate-900">
+                  {{ certificateRecipientName || 'ExamSphere Student' }}
+                </div>
+                <p class="text-xs text-slate-600 max-w-xl mx-auto leading-relaxed pt-1">
+                  In appreciation of exemplary civic responsibility and dedicated service of
+                  <strong class="text-[#172F61]">{{ totalPledgedHours() }} hours/week</strong> across
+                  <strong class="text-[#172F61]">{{ myParticipations().length }}</strong> verified community initiative(s).
+                </p>
+              </div>
+
+              <!-- Verified Initiatives Table -->
+              <div class="relative z-10 rounded-xl border border-[#dfd7c0] bg-white/90 overflow-hidden">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#f5f1e4] text-[#172F61] text-[10px] uppercase tracking-wider border-b border-[#dfd7c0]">
+                    <tr>
+                      <th class="px-3.5 py-2">Verified Community Drive</th>
+                      <th class="px-3.5 py-2">Assigned Role</th>
+                      <th class="px-3.5 py-2 text-right">Commitment</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#eee8d6]">
+                    @for (p of myParticipations(); track p.driveSlug) {
+                      <tr>
+                        <td class="px-3.5 py-2 font-bold text-[#172F61]">{{ p.driveTitle }}</td>
+                        <td class="px-3.5 py-2 text-slate-600">{{ p.role }}</td>
+                        <td class="px-3.5 py-2 text-right font-extrabold text-emerald-700">{{ p.weeklyHours }} hrs/wk</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Footer: Metadata, Embossed Gold Seal & Rajarshi Shai Signature -->
+              <div class="relative z-10 pt-4 border-t border-[#e2dcc9] flex flex-col sm:flex-row items-center sm:items-end justify-between gap-5 text-[11px] text-slate-600">
+                <div class="space-y-0.5 text-center sm:text-left">
+                  <div><strong class="text-slate-800">Certificate ID:</strong> <span class="font-mono">{{ primaryCertificateId() }}</span></div>
+                  <div><strong class="text-slate-800">Date of Issue:</strong> {{ todayFormatted }}</div>
+                  <div><strong class="text-slate-800">Verification:</strong> Authenticated via ExamSphere AI</div>
+                </div>
+
+                <!-- Metallic Gold Seal -->
+                <div
+                  class="w-20 h-20 rounded-full bg-gradient-to-br from-[#f7e3a3] via-[#d4a843] to-[#9f741c] p-1.5 shadow-lg border-2 border-[#fff8dc] flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  <div class="w-full h-full rounded-full border border-dashed border-[#463003]/60 flex flex-col items-center justify-center text-center text-[#463003] font-black leading-tight">
+                    <span class="text-[7px] tracking-widest">OFFICIAL SEAL</span>
+                    <span class="text-[10px] my-0.5">VERIFIED</span>
+                    <span class="text-[7px] tracking-wider">EXAMSPHERE</span>
+                  </div>
+                </div>
+
+                <!-- Authorized Signature Above ExamSphere AI Community Board -->
+                <div class="text-center min-w-[210px]">
+                  <img
+                    src="/assets/rajarshi-signature.png"
+                    alt="Rajarshi Shai Signature"
+                    class="h-12 w-auto mx-auto -mb-1 object-contain select-none"
+                  />
+                  <div class="w-52 border-t-[1.5px] border-[#172F61] mx-auto my-1"></div>
+                  <div class="font-extrabold text-[#172F61] text-xs">ExamSphere AI Community Board</div>
+                  <div class="text-[10px] text-slate-500">Authorized Signatory • Student Impact Directorate</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-6 py-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row items-center justify-end gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="downloadCertificateFile()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#172F61] font-bold text-xs transition cursor-pointer"
+        >
+          ⬇ Download Certificate (.html)
+        </button>
+        <button
+          type="button"
+          (click)="printCertificate()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#172F61] hover:bg-[#315FEA] text-white font-bold text-xs shadow-md transition cursor-pointer"
+        >
+          🖨️ Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+}

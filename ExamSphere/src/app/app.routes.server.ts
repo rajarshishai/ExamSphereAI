@@ -18,6 +18,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    path: 'performance',
+    renderMode: RenderMode.Client
+  },
+  {
     path: 'study-planner',
     renderMode: RenderMode.Client
   },

@@ -1,5 +1,4 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable, of, map, catchError } from 'rxjs';
 import { ExamService, BackendExam } from './exam.service';
 
@@ -111,7 +110,6 @@ export interface CurrentAffairItem {
   providedIn: 'root'
 })
 export class PreparationService {
-  private http = inject(HttpClient);
   private examService = inject(ExamService);
 
   private readonly storageKey = 'examsphere_active_prep_exam';
@@ -132,12 +130,6 @@ export class PreparationService {
       if (saved) {
         try {
           const parsed: ExamPrepWorkspace = JSON.parse(saved);
-          // If the cached workspace contains legacy mock numbers, reset to clean genuine state
-          if (parsed && (parsed.questionsSolvedCount === 420 || parsed.syllabusCompletion === 68 || parsed.questionsSolvedCount === 510)) {
-            const clean = this.generateWorkspaceData(parsed.slug || 'gate-cse', parsed.name, parsed.shortName, parsed.category);
-            localStorage.setItem(this.storageKey, JSON.stringify(clean));
-            return clean;
-          }
           if (parsed && parsed.slug) {
             return parsed;
           }
@@ -157,7 +149,7 @@ export class PreparationService {
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
-          if (parsed && parsed.questionsSolvedCount !== 420 && parsed.syllabusCompletion !== 68) {
+          if (parsed && parsed.slug) {
             ws = parsed;
           } else {
             ws = this.generateWorkspaceData(slugOrId, name, shortName, category);

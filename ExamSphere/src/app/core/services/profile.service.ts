@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap, catchError } from 'rxjs';
 import { AuthService } from './auth.service/auth.service';
+import { environment } from '../../../environments/environment';
 
 export interface UserPersonal {
   fullName: string;
@@ -64,7 +65,7 @@ export interface UserLearningPreferences {
     emailDigest: boolean;
   };
   aiResponseStyle: string;
-  theme: 'light' | 'dark' | 'system';
+  theme: 'light';
 }
 
 export interface UserAccountInfo {
@@ -157,7 +158,7 @@ const DEFAULT_PROFILE: FullUserProfile = {
 export class ProfileService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5000/api/profile';
+  private readonly apiUrl = `${environment.apiUrl}/profile`;
   private readonly storageKey = 'examsphere_profile_data';
 
   profile = signal<FullUserProfile>(this.loadInitialProfile());
@@ -172,6 +173,9 @@ export class ProfileService {
           if (parsed?.personal?.phone === '+91 98765 43210' || parsed?.personal?.dateOfBirth === '2002-08-15' || parsed?.academic?.institution === 'National Institute of Technology') {
             localStorage.removeItem(this.storageKey);
           } else {
+            if (parsed?.learningPreferences) {
+              parsed.learningPreferences.theme = 'light';
+            }
             return parsed;
           }
         } catch {}
@@ -228,7 +232,10 @@ export class ProfileService {
             academic: p.academic || DEFAULT_PROFILE.academic,
             examPreferences: p.examPreferences || DEFAULT_PROFILE.examPreferences,
             security: p.security || DEFAULT_PROFILE.security,
-            learningPreferences: p.learningPreferences || DEFAULT_PROFILE.learningPreferences,
+            learningPreferences: {
+              ...(p.learningPreferences || DEFAULT_PROFILE.learningPreferences),
+              theme: 'light'
+            },
             account: {
               status: p.account?.status || 'Active Student',
               membershipTier: p.account?.membershipTier || 'ExamSphere Pro Student',

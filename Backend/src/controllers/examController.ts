@@ -2,6 +2,8 @@
 import { Request, Response } from 'express';
 import Exam from '../models/Exam';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { examsCatalog } from '../data/examsCatalog';
+import { isDatabaseConnected } from '../config/database';
 
 // GET ALL EXAMS WITH SEARCH, FILTER AND PAGINATION
 export const getAllExams = async (
@@ -76,13 +78,44 @@ export const getAllExams = async (
       sortOption = { name: 1 };
     }
 
-    const totalExams = await Exam.countDocuments(filter);
+    let totalExams = await Exam.countDocuments(filter);
 
-    const exams = await Exam.find(filter)
+    let exams: any[] = await Exam.find(filter)
       .sort(sortOption)
       .skip((currentPage - 1) * pageSize)
       .limit(pageSize)
       .lean();
+
+    // If database has no matches, fall back to examsCatalog
+    if (totalExams === 0 && exams.length === 0) {
+      let filtered = examsCatalog.filter(e => e.isActive !== false);
+
+      if (category && category !== 'All' && category !== 'All Categories') {
+        const catLower = String(category).toLowerCase();
+        filtered = filtered.filter(e => e.category.toLowerCase().includes(catLower));
+      }
+
+      if (mode && mode !== 'All') {
+        const modeLower = String(mode).toLowerCase();
+        filtered = filtered.filter(e => e.mode.toLowerCase().includes(modeLower));
+      }
+
+      if (search && String(search).trim()) {
+        const q = String(search).toLowerCase();
+        filtered = filtered.filter(e =>
+          e.name.toLowerCase().includes(q) ||
+          e.slug.toLowerCase().includes(q) ||
+          (e.conductingBody && e.conductingBody.toLowerCase().includes(q))
+        );
+      }
+
+      totalExams = filtered.length;
+      const startIndex = (currentPage - 1) * pageSize;
+      exams = filtered.slice(startIndex, startIndex + pageSize).map((e: any) => ({
+        ...e,
+        _id: e.slug
+      }));
+    }
 
     res.status(200).json({
       success: true,
@@ -99,11 +132,57 @@ export const getAllExams = async (
     });
 
   } catch (error) {
-    console.error('Get Exams Error:', error);
+    console.warn('MongoDB query notice (using local exams catalog):', error);
 
-    res.status(500).json({
-      success: false,
-      message: 'Unable to fetch examinations.'
+    // Resilient local fallback using examsCatalog
+    const {
+      search,
+      category,
+      mode,
+      page = '1',
+      limit = '12'
+    } = req.query;
+
+    const currentPage = Math.max(1, Number(page) || 1);
+    const pageSize = Math.min(500, Math.max(1, Number(limit) || 12));
+
+    let filtered = examsCatalog.filter(e => e.isActive !== false);
+
+    if (category && category !== 'All' && category !== 'All Categories') {
+      const catLower = String(category).toLowerCase();
+      filtered = filtered.filter(e => e.category.toLowerCase().includes(catLower));
+    }
+
+    if (mode && mode !== 'All') {
+      const modeLower = String(mode).toLowerCase();
+      filtered = filtered.filter(e => e.mode.toLowerCase().includes(modeLower));
+    }
+
+    if (search && String(search).trim()) {
+      const q = String(search).toLowerCase();
+      filtered = filtered.filter(e =>
+        e.name.toLowerCase().includes(q) ||
+        e.slug.toLowerCase().includes(q) ||
+        (e.conductingBody && e.conductingBody.toLowerCase().includes(q))
+      );
+    }
+
+    const totalExams = filtered.length;
+    const startIndex = (currentPage - 1) * pageSize;
+    const paginated = filtered.slice(startIndex, startIndex + pageSize);
+
+    res.status(200).json({
+      success: true,
+      message: 'Exams fetched successfully (resilient catalog)',
+      pagination: {
+        currentPage,
+        pageSize,
+        totalExams,
+        totalPages: Math.ceil(totalExams / pageSize),
+        hasNextPage: currentPage * pageSize < totalExams,
+        hasPreviousPage: currentPage > 1
+      },
+      data: paginated
     });
   }
 };
@@ -140,6 +219,13 @@ export const getExamBySlug = async (
     }
 
     if (!exam) {
+      exam = examsCatalog.find(e =>
+        e.slug.toLowerCase() === param.toLowerCase() ||
+        e.name.toLowerCase() === param.toLowerCase()
+      ) || null;
+    }
+
+    if (!exam) {
       res.status(404).json({
         success: false,
         message: 'Examination not found.'
@@ -154,11 +240,25 @@ export const getExamBySlug = async (
     });
 
   } catch (error) {
-    console.error('Get Exam Details Error:', error);
+    console.warn('MongoDB Exam details query notice (using catalog fallback):', error);
+    const param = String(req.params.slug || '').trim();
+    const fallbackExam = examsCatalog.find(e =>
+      e.slug.toLowerCase() === param.toLowerCase() ||
+      e.name.toLowerCase() === param.toLowerCase()
+    );
 
-    res.status(500).json({
+    if (fallbackExam) {
+      res.status(200).json({
+        success: true,
+        message: 'Exam details fetched successfully (catalog)',
+        data: fallbackExam
+      });
+      return;
+    }
+
+    res.status(404).json({
       success: false,
-      message: 'Unable to fetch exam details.'
+      message: 'Examination not found.'
     });
   }
 };

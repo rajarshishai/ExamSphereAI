@@ -13,8 +13,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
-        // Only redirect if this wasn't an explicit login attempt
-        const isAuthRequest = req.url.includes('/api/auth/login') || req.url.includes('/api/auth/register') || req.url.includes('/api/auth/otp');
+        // Only redirect if this wasn't an explicit login or authentication endpoint attempt
+        const isAuthRequest = req.url.includes('/api/auth/');
         if (!isAuthRequest && authService.getToken()) {
           authService.logout();
           toastService.warning('Your session has expired. Please sign in again.');

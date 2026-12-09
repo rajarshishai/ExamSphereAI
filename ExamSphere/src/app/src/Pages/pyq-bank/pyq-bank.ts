@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { PyqService, PYQItem } from '../../../core/services/pyq.service';
 import { ExamService, BackendExam } from '../../../core/services/exam.service';
 import { FALLBACK_PYQS } from './pyq-catalog.data';
@@ -28,6 +28,7 @@ export interface YearGroup {
 export class PyqBank implements OnInit {
   private pyqService = inject(PyqService);
   private examService = inject(ExamService);
+  private route = inject(ActivatedRoute);
 
   // Stream Categories
   readonly streamCategories: StreamCategory[] = [
@@ -66,6 +67,13 @@ export class PyqBank implements OnInit {
   userSelections: { [qId: string]: number } = {};
 
   ngOnInit(): void {
+    const qp = this.route.snapshot.queryParams;
+    if (qp['subject']) {
+      this.searchQuery = String(qp['subject']).trim();
+    }
+    if (qp['difficulty'] && ['Easy', 'Medium', 'Hard'].includes(qp['difficulty'])) {
+      this.selectedDifficulty = qp['difficulty'];
+    }
     this.loadExams();
     this.loadQuestions();
   }

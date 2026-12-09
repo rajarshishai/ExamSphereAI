@@ -6,6 +6,7 @@ import { StudyPlanService, StudyPlanItem, StudyTaskItem } from '../../../core/se
 import { ExamService, BackendExam } from '../../../core/services/exam.service';
 import { AuthService } from '../../../core/services/auth.service/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { AnalyticsService, SubjectHeatmapItem } from '../../../core/services/analytics.service';
 
 interface CuratedExamMeta {
   _id: string;
@@ -28,7 +29,10 @@ export class StudyPlanner implements OnInit, OnDestroy {
   private examService = inject(ExamService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private analyticsService = inject(AnalyticsService);
   private route = inject(ActivatedRoute);
+
+  weakSubjects = signal<SubjectHeatmapItem[]>([]);
 
   // Verified Exam Catalog for instant selection & fallback
   readonly verifiedExams: CuratedExamMeta[] = [
@@ -146,6 +150,35 @@ export class StudyPlanner implements OnInit, OnDestroy {
     this.startClock();
     this.loadInitialSavedPomodoroData();
     this.loadExams();
+    this.loadWeakSubjectsFromPerformance();
+
+    const weakParam = this.route.snapshot.queryParams['weakSubject'];
+    if (weakParam) {
+      this.newTaskSubject = String(weakParam).trim();
+      this.newTaskTopic = `Focused Recovery & Weak-Area Revision (${this.newTaskSubject})`;
+      this.newTaskActivity = 'Revision';
+      this.isAddingTask = true;
+    }
+  }
+
+  private loadWeakSubjectsFromPerformance(): void {
+    if (!this.authService.getToken()) return;
+    this.analyticsService.getPerformanceHeatmap().subscribe({
+      next: (data) => {
+        const weak = (data?.subjectHeatmap || []).filter(s => s.strength === 'Weak' || s.strength === 'Moderate');
+        this.weakSubjects.set(weak.slice(0, 4));
+      },
+      error: () => {}
+    });
+  }
+
+  scheduleWeakSubjectRecovery(subj: SubjectHeatmapItem): void {
+    this.newTaskDay = 'Monday';
+    this.newTaskSubject = subj.subject;
+    this.newTaskTopic = `Recovery Drill (${subj.accuracy}% Mock Accuracy)`;
+    this.newTaskActivity = 'Revision';
+    this.newTaskDuration = 60;
+    this.addNewTask();
   }
 
   ngOnDestroy(): void {

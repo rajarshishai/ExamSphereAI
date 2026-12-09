@@ -5,18 +5,16 @@ import AIConversation from '../models/AIConversation';
 import Syllabus from '../models/Syllabus';
 import Exam from '../models/Exam';
 import TestAttempt from '../models/TestAttempt';
-import { AIMentorKnowledgeBase, AIMentorRequest, AIMentorResponse } from '../services/aiMentorKnowledgeBase';
+import { AIMentorKnowledgeBase, AIMentorRequest, AIMentorResponse, EXAM_KNOWLEDGE_BASE } from '../services/aiMentorKnowledgeBase';
 
 // Helper: Query external LLM (Gemini or OpenAI) with graceful fallback
 async function fetchLLMAnswer(systemPrompt: string, userQuery: string, historyContext?: string): Promise<string | null> {
-  // 1. Try Google Gemini API if configured
+  // 1. Try Google Gemini API if a valid AI Studio key is configured
   const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey && !geminiKey.includes('your_') && geminiKey.length > 15) {
+  if (geminiKey && geminiKey.startsWith('AIzaSy') && geminiKey.length > 25) {
     const candidateModels = [
-      process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-latest',
-      'gemini-3.8-flash'
+      process.env.GEMINI_MODEL || 'gemini-1.5-flash',
+      'gemini-2.0-flash'
     ];
 
     const fullPrompt = `${systemPrompt}${historyContext ? `\n\n${historyContext}` : ''}\n\nStudent Question:\n${userQuery}`;
@@ -38,7 +36,7 @@ async function fetchLLMAnswer(systemPrompt: string, userQuery: string, historyCo
               maxOutputTokens: 2500
             }
           }),
-          signal: AbortSignal.timeout(10000)
+          signal: AbortSignal.timeout(3000)
         });
 
         if (response.ok) {
@@ -50,7 +48,7 @@ async function fetchLLMAnswer(systemPrompt: string, userQuery: string, historyCo
           console.warn(`[AI Tutor] Gemini (${model}) HTTP ${response.status}:`, errData?.error?.message || response.statusText);
         }
       } catch (err) {
-        console.warn(`[AI Tutor] Gemini (${model}) call error:`, (err as any)?.message);
+        console.warn(`[AI Tutor] Gemini (${model}) call notice:`, (err as any)?.message);
       }
     }
   }
@@ -68,17 +66,20 @@ async function fetchLLMAnswer(systemPrompt: string, userQuery: string, historyCo
       }
       messages.push({ role: 'user', content: userQuery });
 
-      const completion = await openai.chat.completions.create({
-        model,
-        messages,
-        temperature: 0.7,
-        max_tokens: 1800
-      });
+      const completion = await Promise.race([
+        openai.chat.completions.create({
+          model,
+          messages,
+          temperature: 0.7,
+          max_tokens: 1800
+        }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('OpenAI timeout')), 3500))
+      ]);
 
       const text = completion.choices[0]?.message?.content?.trim();
       if (text) return text;
     } catch (err) {
-      console.warn('OpenAI API call warning:', (err as any)?.message);
+      console.warn('OpenAI API call notice:', (err as any)?.message);
     }
   }
 
@@ -104,8 +105,8 @@ const isValidObjectId = (value: unknown): value is string => {
 export const askAITutor = async (req: Request, res: Response) => {
   try {
     const userId = getUserId(req);
+    const rawInput = req.body.question || req.body.message || req.body.prompt || req.body.query;
     const {
-      question,
       mode = 'academic_doubt',
       examId,
       subject,
@@ -117,11 +118,13 @@ export const askAITutor = async (req: Request, res: Response) => {
       conversationId
     } = req.body;
 
+    const question = typeof rawInput === 'string' ? rawInput.trim() : '';
+
     // 1. Question validation
-    if (typeof question !== 'string' || !question.trim()) {
+    if (!question) {
       return res.status(400).json({
         success: false,
-        message: 'Question must be a valid non-empty string.'
+        message: 'Question or message must be a valid non-empty string.'
       });
     }
 
@@ -130,12 +133,20 @@ export const askAITutor = async (req: Request, res: Response) => {
     let examName = 'Competitive Examination';
     let examCategory = 'General Education';
 
-    if (examId && isValidObjectId(examId)) {
-      examObjectId = new mongoose.Types.ObjectId(examId);
-      const foundExam = await Exam.findById(examObjectId).select('name category');
-      if (foundExam) {
-        examName = foundExam.name;
-        examCategory = foundExam.category;
+    if (examId && typeof examId === 'string') {
+      const slugExam = (EXAM_KNOWLEDGE_BASE as any)[examId];
+      if (slugExam) {
+        examName = slugExam.fullName;
+        examCategory = slugExam.category;
+      } else if (isValidObjectId(examId)) {
+        try {
+          examObjectId = new mongoose.Types.ObjectId(examId);
+          const foundExam = await Exam.findById(examObjectId).select('name category');
+          if (foundExam) {
+            examName = foundExam.name;
+            examCategory = foundExam.category;
+          }
+        } catch {}
       }
     }
 
@@ -231,56 +242,62 @@ ${documentText ? `Ground your response in this document excerpt when answering:\
     let savedConversationId: string | undefined = undefined;
 
     if (userId && isValidObjectId(userId)) {
-      const userObjectId = new mongoose.Types.ObjectId(userId);
+      try {
+        const userObjectId = new mongoose.Types.ObjectId(userId);
 
-      let conversation = existingConversation;
-      if (!conversation && conversationId && isValidObjectId(conversationId)) {
-        conversation = await AIConversation.findOne({
-          _id: new mongoose.Types.ObjectId(conversationId),
-          userId: userObjectId
-        });
-      }
-
-      if (!conversation) {
-        conversation = new AIConversation({
-          userId: userObjectId,
-          ...(examObjectId ? { examId: examObjectId } : {}),
-          subject: subject || 'General Academic',
-          topic: topic || '',
-          mode,
-          title: question.trim().slice(0, 60)
-        });
-      }
-
-      conversation.messages.push(
-        {
-          role: 'user',
-          content: question.trim(),
-          mode,
-          language,
-          createdAt: new Date()
-        },
-        {
-          role: 'assistant',
-          content: mentorResponse.answer,
-          mode,
-          language,
-          mcqs: mentorResponse.mcqs,
-          flashcards: mentorResponse.flashcards,
-          createdAt: new Date()
+        let conversation = existingConversation;
+        if (!conversation && conversationId && isValidObjectId(conversationId)) {
+          conversation = await AIConversation.findOne({
+            _id: new mongoose.Types.ObjectId(conversationId),
+            userId: userObjectId
+          });
         }
-      );
 
-      await conversation.save();
-      savedConversationId = conversation._id.toString();
+        if (!conversation) {
+          conversation = new AIConversation({
+            userId: userObjectId,
+            ...(examObjectId ? { examId: examObjectId } : {}),
+            subject: subject || 'General Academic',
+            topic: topic || '',
+            mode,
+            title: question.trim().slice(0, 60)
+          });
+        }
+
+        conversation.messages.push(
+          {
+            role: 'user',
+            content: question.trim(),
+            mode,
+            language,
+            createdAt: new Date()
+          },
+          {
+            role: 'assistant',
+            content: mentorResponse.answer,
+            mode,
+            language,
+            mcqs: mentorResponse.mcqs,
+            flashcards: mentorResponse.flashcards,
+            createdAt: new Date()
+          }
+        );
+
+        await conversation.save();
+        savedConversationId = conversation._id.toString();
+      } catch (saveErr) {
+        console.warn('AI conversation save notice:', saveErr);
+      }
     }
 
     // 7. Return complete intelligent response
+    const finalConversationId = savedConversationId || conversationId || ('guest-' + Date.now());
+
     return res.status(200).json({
       success: true,
       message: 'AI Mentor response generated successfully',
       data: {
-        conversationId: savedConversationId || conversationId,
+        conversationId: finalConversationId,
         examName: mentorResponse.examName || examName,
         subject: mentorResponse.subject || subject,
         topic: mentorResponse.topic || topic,

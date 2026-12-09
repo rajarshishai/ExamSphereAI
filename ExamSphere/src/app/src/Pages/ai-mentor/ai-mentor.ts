@@ -44,6 +44,10 @@ export class AiMentor implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('fileInputRef') private fileInputRef!: ElementRef;
 
   // Active States
+  get isLoggedIn(): boolean {
+    return !!this.authService.getToken();
+  }
+
   activeMode = signal<AIMentorMode>('academic_doubt');
   selectedExamId = signal<string>('all');
   selectedLanguage = signal<SupportedLanguage>('en');
@@ -160,6 +164,10 @@ export class AiMentor implements OnInit, OnDestroy, AfterViewChecked {
       if (params['topic']) {
         const topic = params['topic'];
         this.currentInput.set(`Explain ${topic} with key formulas and high-yield exam tips.`);
+        this.sendMessage();
+      } else if (params['subject']) {
+        const subject = params['subject'];
+        this.currentInput.set(`Help me master ${subject}: highlight high-yield concepts, common mistakes, and 3 practice MCQs.`);
         this.sendMessage();
       }
       if (params['mode']) {

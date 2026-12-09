@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import {
   MockTestService,
   MockTestItem,
@@ -464,6 +464,7 @@ export class MockTests implements OnInit, OnDestroy {
   private mockTestService = inject(MockTestService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private route = inject(ActivatedRoute);
 
   // View state: 'EXAM_SELECT' | 'EXAM_HUB' | 'ACTIVE_TEST' | 'RESULT'
   currentMode: MockTestViewMode = 'EXAM_SELECT';
@@ -519,6 +520,10 @@ export class MockTests implements OnInit, OnDestroy {
   reviewFilter: 'All' | 'Correct' | 'Incorrect' | 'Unattempted' = 'All';
 
   ngOnInit(): void {
+    const qp = this.route.snapshot.queryParams;
+    if (qp['subject'] && !qp['exam']) {
+      this.examSearchTerm = String(qp['subject']).trim();
+    }
     this.loadExamsCatalog();
   }
 
@@ -537,12 +542,45 @@ export class MockTests implements OnInit, OnDestroy {
         } else {
           this.examsCatalogList = DEFAULT_EXAMS_META;
         }
+        this.applyRecoveryQueryParams();
       },
       error: () => {
         this.isLoadingExams = false;
         this.examsCatalogList = DEFAULT_EXAMS_META;
+        this.applyRecoveryQueryParams();
       }
     });
+  }
+
+  private applyRecoveryQueryParams(): void {
+    const qp = this.route.snapshot.queryParams;
+    const examParam = qp['exam'] ? String(qp['exam']).trim().toLowerCase() : '';
+    const subjectParam = qp['subject'] ? String(qp['subject']).trim() : '';
+    const modeParam = qp['mode'] ? String(qp['mode']).trim() : '';
+
+    if (examParam) {
+      const matched = this.examsCatalogList.find(
+        e => e.name.toLowerCase().includes(examParam) || e.slug.toLowerCase() === examParam
+      );
+      if (matched) {
+        this.selectExam(matched);
+        if (modeParam === 'custom') {
+          this.activeHubTab = 'CUSTOMIZE_TEST';
+        }
+        if (subjectParam && matched.subjects?.length) {
+          const targetLower = subjectParam.toLowerCase();
+          const anyMatch = matched.subjects.some(s => s.toLowerCase().includes(targetLower) || targetLower.includes(s.toLowerCase()));
+          if (anyMatch) {
+            this.customSubjects = {};
+            matched.subjects.forEach(s => {
+              this.customSubjects[s] = s.toLowerCase().includes(targetLower) || targetLower.includes(s.toLowerCase());
+            });
+          } else {
+            this.customTopic = subjectParam;
+          }
+        }
+      }
+    }
   }
 
   // Filtered exams according to stream and search query
@@ -936,12 +974,13 @@ export class MockTests implements OnInit, OnDestroy {
     if (!this.activeTest) return;
 
     this.isLoadingTests = true;
+    const testId = this.activeTest._id || (this.activeTest as any).id;
     const formattedAnswers = Object.keys(this.userAnswers).map(k => ({
       questionIndex: Number(k),
       selectedOptionIndex: this.userAnswers[Number(k)]
     }));
 
-    this.mockTestService.submitMockTest(this.activeTest._id, formattedAnswers, this.timeSpentSeconds).subscribe({
+    this.mockTestService.submitMockTest(testId, formattedAnswers, this.timeSpentSeconds).subscribe({
       next: (result) => {
         this.isLoadingTests = false;
         this.testResult = result;

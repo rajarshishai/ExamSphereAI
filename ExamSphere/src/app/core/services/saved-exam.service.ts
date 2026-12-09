@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of, tap, catchError, map } from 'rxjs';
 import { AuthService } from './auth.service/auth.service';
 import { ToastService } from './toast.service';
+import { environment } from '../../../environments/environment';
 
 export interface DailyTask {
   id: string;
@@ -60,7 +61,7 @@ export class SavedExamService {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
 
-  private readonly apiUrl = 'http://localhost:5000/api/saved-exams';
+  private readonly apiUrl = `${environment.apiUrl}/saved-exams`;
   private readonly storageKey = 'examsphere_saved_exams_v2';
 
   // Reactive state signals

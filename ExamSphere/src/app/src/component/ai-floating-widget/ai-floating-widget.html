@@ -352,7 +352,12 @@
 
           <div class="flex items-center justify-between px-1 text-[9px] text-slate-400">
             <span>ExamSphere AI Virtual Tutor</span>
-            <span class="hover:underline cursor-pointer" (click)="clearChat()">Reset Chat</span>
+            <div class="flex items-center gap-2">
+              @if (!isLoggedIn) {
+                <a routerLink="/auth" (click)="isOpen.set(false)" class="text-blue-600 font-bold hover:underline cursor-pointer">Login to Save</a>
+              }
+              <span class="hover:underline cursor-pointer" (click)="clearChat()">Reset Chat</span>
+            </div>
           </div>
         </footer>
 

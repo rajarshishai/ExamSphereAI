@@ -2,10 +2,11 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap, catchError } from 'rxjs';
 import { AuthService } from './auth.service/auth.service';
+import { environment } from '../../../environments/environment';
 
 export interface ActivityItem {
   id?: string;
-  activityType: 'mock_test' | 'study_topic' | 'ai_question' | 'saved_exam' | 'achievement' | 'schedule_update';
+  activityType: 'mock_test' | 'study_topic' | 'ai_question' | 'saved_exam' | 'achievement' | 'schedule_update' | 'social_impact';
   title: string;
   description: string;
   metadata?: Record<string, any>;
@@ -72,7 +73,7 @@ export interface AchievementBadge {
 export class ActivityService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5000/api/activities';
+  private readonly apiUrl = `${environment.apiUrl}/activities`;
 
   activities = signal<ActivityItem[]>([]);
   mockTestHistory = signal<MockTestHistoryItem[]>([]);

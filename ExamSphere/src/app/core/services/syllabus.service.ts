@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, of, catchError } from 'rxjs';
 import { Syllabus, SyllabusProgress, ApiResponse } from '../../features/syllabus/models/syllabus.model';
 import { EXAM_SYLLABUS_CATALOG } from '../../features/syllabus/data/syllabus-catalog.data';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SyllabusService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api';
+  private apiUrl = environment.apiUrl;
 
   // Return verified catalog of 120+ examinations
   getSyllabuses(): Observable<Syllabus[]> {

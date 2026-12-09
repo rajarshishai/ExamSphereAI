@@ -25,6 +25,7 @@ export interface ISavedExam extends Document {
   streakDays: number;
   totalCompletedTasks: number;
   lastActiveDate?: string;
+  lastStreakIncrementDate?: string;
   savedAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -105,6 +106,10 @@ const SavedExamSchema = new Schema<ISavedExam>(
       default: 0
     },
     lastActiveDate: {
+      type: String,
+      default: ''
+    },
+    lastStreakIncrementDate: {
       type: String,
       default: ''
     },

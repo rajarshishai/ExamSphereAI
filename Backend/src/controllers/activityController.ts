@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/authMiddleware';
 import UserActivity from '../models/UserActivity';
 import SavedExam from '../models/SavedExam';
@@ -12,8 +13,8 @@ export const getActivities = async (req: AuthRequest, res: Response): Promise<vo
     const userId = req.user?.id;
     let activities: any[] = [];
 
-    if (userId) {
-      activities = await UserActivity.find({ userId }).sort({ createdAt: -1 }).limit(25);
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      activities = await UserActivity.find({ userId: new mongoose.Types.ObjectId(userId) }).sort({ createdAt: -1 }).limit(25);
     }
 
     res.status(200).json({
@@ -33,8 +34,8 @@ export const getMockTestHistory = async (req: AuthRequest, res: Response): Promi
     const userId = req.user?.id;
     let history: any[] = [];
 
-    if (userId) {
-      const attempts = await TestAttempt.find({ userId }).sort({ completedAt: -1 }).limit(30);
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const attempts = await TestAttempt.find({ userId: new mongoose.Types.ObjectId(userId) }).sort({ completedAt: -1 }).limit(30);
       if (attempts.length) {
         history = attempts.map(a => ({
           testTitle: a.testTitle,
@@ -68,8 +69,8 @@ export const getStudyHistory = async (req: AuthRequest, res: Response): Promise<
     const userId = req.user?.id;
     let studyHistory: any[] = [];
 
-    if (userId) {
-      const progresses = await SyllabusProgress.find({ userId }).populate('examId', 'name subjects').sort({ updatedAt: -1 }).limit(20);
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const progresses = await SyllabusProgress.find({ userId: new mongoose.Types.ObjectId(userId) }).populate('examId', 'name subjects').sort({ updatedAt: -1 }).limit(20);
       if (progresses.length) {
         progresses.forEach((p: any) => {
           const examDoc = p.examId as any;
@@ -106,8 +107,8 @@ export const getAiHistory = async (req: AuthRequest, res: Response): Promise<voi
     const userId = req.user?.id;
     let queries: any[] = [];
 
-    if (userId) {
-      const conversations = await AIConversation.find({ userId }).sort({ updatedAt: -1 }).limit(15);
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const conversations = await AIConversation.find({ userId: new mongoose.Types.ObjectId(userId) }).sort({ updatedAt: -1 }).limit(15);
       if (conversations.length) {
         queries = conversations.map(c => ({
           id: c._id,
@@ -137,8 +138,8 @@ export const getSavedExams = async (req: AuthRequest, res: Response): Promise<vo
     const userId = req.user?.id;
     let saved: any[] = [];
 
-    if (userId) {
-      saved = await SavedExam.find({ userId }).sort({ savedAt: -1 });
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      saved = await SavedExam.find({ userId: new mongoose.Types.ObjectId(userId) }).sort({ savedAt: -1 });
     }
 
     res.status(200).json({
@@ -219,17 +220,18 @@ export const getAchievements = async (req: AuthRequest, res: Response): Promise<
     let completedTopicsCount = 0;
     let latestAttemptDate: string | undefined = undefined;
 
-    if (userId) {
-      const attempts = await TestAttempt.find({ userId }).select('attemptedCount completedAt');
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const userObjId = new mongoose.Types.ObjectId(userId);
+      const attempts = await TestAttempt.find({ userId: userObjId }).select('attemptedCount completedAt');
       attemptsCount = attempts.length;
       totalQuestions = attempts.reduce((acc, a) => acc + (a.attemptedCount || 0), 0);
       if (attempts.length > 0) {
         latestAttemptDate = new Date(attempts[attempts.length - 1].completedAt).toLocaleDateString();
       }
 
-      aiCount = await AIConversation.countDocuments({ userId });
-      savedCount = await SavedExam.countDocuments({ userId });
-      const userProgressDocs = await SyllabusProgress.find({ userId });
+      aiCount = await AIConversation.countDocuments({ userId: userObjId });
+      savedCount = await SavedExam.countDocuments({ userId: userObjId });
+      const userProgressDocs = await SyllabusProgress.find({ userId: userObjId });
       completedTopicsCount = userProgressDocs.reduce((acc, doc) => acc + (doc.topics?.filter(t => t.completed).length || 0), 0);
     }
 

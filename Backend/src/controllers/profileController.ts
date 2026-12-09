@@ -1,8 +1,10 @@
 import { Response } from 'express';
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import User from '../models/user';
 import UserProfile, { IUserProfile } from '../models/UserProfile';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { getMemoryUserById, saveMemoryUser } from '../utils/userStore';
 
 /**
  * Helper to ensure a profile document exists for a user with genuine details.
@@ -10,7 +12,13 @@ import { AuthRequest } from '../middleware/authMiddleware';
 const getOrCreateProfile = async (userId: string, userName: string, userEmail?: string): Promise<IUserProfile> => {
   let profile = await UserProfile.findOne({ userId });
   if (!profile) {
-    const userDoc = await User.findById(userId);
+    let userDoc: any = null;
+    if (mongoose.Types.ObjectId.isValid(userId)) {
+      userDoc = await User.findById(userId);
+    }
+    if (!userDoc) {
+      userDoc = getMemoryUserById(userId);
+    }
     const targetExams = userDoc?.targetExams || [];
     profile = await UserProfile.create({
       userId,
@@ -321,8 +329,26 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
       return;
     }
 
-    const user = await User.findById(req.user.id);
+    let user: any = null;
+    if (mongoose.Types.ObjectId.isValid(req.user.id)) {
+      user = await User.findById(req.user.id);
+    }
+
     if (!user) {
+      const memUser = getMemoryUserById(req.user.id);
+      if (memUser) {
+        if (memUser.password) {
+          const isMatch = await bcrypt.compare(currentPassword, memUser.password);
+          if (!isMatch) {
+            res.status(400).json({ success: false, message: 'Incorrect current password.' });
+            return;
+          }
+        }
+        memUser.password = await bcrypt.hash(newPassword, 12);
+        saveMemoryUser(memUser);
+        res.status(200).json({ success: true, message: 'Password changed successfully.' });
+        return;
+      }
       res.status(404).json({ success: false, message: 'User not found.' });
       return;
     }
